@@ -1,0 +1,13 @@
+name = "PaperB"
+version = "0.1.0"
+defaultTargets = ["PaperB"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+path = "/home/jackagent/paperN/.lake/packages/mathlib"
+
+[[lean_lib]]
+name = "PaperB"
