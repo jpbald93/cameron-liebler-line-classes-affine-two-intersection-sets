@@ -1,0 +1,1 @@
+ok: kimi-k3 -> reviews/BLIND_kimi-k3_signL.md (7952 chars, 90s) usage={'completion_tokens': 4016, 'prompt_tokens': 862, 'total_tokens': 4878, 'completion_tokens_details': {'accepted_prediction_tokens': None, 'audio_tokens': None, 'reasoning_tokens': 1442, 'rejected_prediction_tokens': None}, 'prompt_tokens_details': {'audio_tokens': None, 'cached_tokens': 0}}

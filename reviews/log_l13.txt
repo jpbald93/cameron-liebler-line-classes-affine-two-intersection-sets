@@ -1,0 +1,1 @@
+ok: gpt-6.2-astra -> reviews/LAYER13_BLIND.md (1363 chars, 40s) usage={'prompt_tokens': 464, 'completion_tokens': 2343, 'total_tokens': 2807, 'prompt_tokens_details': {'cached_tokens': 0}}

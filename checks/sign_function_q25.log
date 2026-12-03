@@ -1,0 +1,12 @@
+q=25: c=6, iota=2
+   |PG(T_0)| = 26  (want q+1 = 26)
+   eps fibres: +1 x 18, -1 x 8
+   pairs checked: 650   eps(P)eps(R) != kappa: 0   ambiguous kappa: 0
+   cocycle failures on triples: 0  (of 2600)
+RESULT: PASS
+q=13: c=2, iota=8
+   |PG(T_0)| = 14  (want q+1 = 14)
+   eps fibres: +1 x 7, -1 x 7
+   pairs checked: 182   eps(P)eps(R) != kappa: 0   ambiguous kappa: 0
+   cocycle failures on triples: 0  (of 364)
+RESULT: PASS

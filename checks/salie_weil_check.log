@@ -1,0 +1,36 @@
+### Lemma 2.1 (Salie) ###
+F_3^1 (Q=    3): max|LHS-RHS| = 8.7632e-51   failures=0  |G^2-phi(-1)Q| = 2.0832e-50
+F_5^1 (Q=    5): max|LHS-RHS| = 6.5668e-51   failures=0  |G^2-phi(-1)Q| = 1.2248e-50
+F_7^1 (Q=    7): max|LHS-RHS| = 1.1076e-50   failures=0  |G^2-phi(-1)Q| = 2.2521e-50
+F_11^1 (Q=   11): max|LHS-RHS| = 1.6407e-50   failures=0  |G^2-phi(-1)Q| = 2.7776e-50
+F_13^1 (Q=   13): max|LHS-RHS| = 4.9894e-50   failures=0  |G^2-phi(-1)Q| = 4.835e-50
+F_17^1 (Q=   17): max|LHS-RHS| = 3.2177e-50   failures=0  |G^2-phi(-1)Q| = 6.1415e-50
+F_3^2 (Q=    9): max|LHS-RHS| = 1.6092e-50   failures=0  |G^2-phi(-1)Q| = 4.9065e-50
+F_5^2 (Q=   25): max|LHS-RHS| = 6.4753e-50   failures=0  |G^2-phi(-1)Q| = 2.1424e-49
+F_7^2 (Q=   49): max|LHS-RHS| = 8.6717e-50   failures=0  |G^2-phi(-1)Q| = 7.4837e-50
+F_13^2 (Q=  169): max|LHS-RHS| = 3.0204e-49   failures=0  |G^2-phi(-1)Q| = 1.1014e-48
+F_3^3 (Q=   27): max|LHS-RHS| = 2.6401e-50   failures=0  |G^2-phi(-1)Q| = 1.8749e-49
+F_5^3 (Q=  125): max|LHS-RHS| = 3.4337e-49   failures=0  |G^2-phi(-1)Q| = 1.7233e-48
+F_13^3 (Q= 2197): max|LHS-RHS| = 2.7462e-48   failures=0  |G^2-phi(-1)Q| = 4.0236e-47
+Salie failures: 0
+
+### Weil input, section 3.4 ###
+ q = 5   cubics tested = 40  , chi(-1) = -1+0i, J(chi,chi) = -1-2i, |J|^2 = 5.000000 = q
+   (i)   degree-2 recursion + |c_j| = q for every j: failures = 0 (max ||c|-q| = 0.0e+00)
+   (ii)  deg-6 product, six roots of modulus sqrt(q), functional equation: failures = 0 (max ||alpha|-sqrt q| = 1.2e-14, max FE residual = 0.0e+00)
+   (iii) |S_3| = 2q^{3/2}, S^3 = -S_3/2: failures = 0
+ q = 13  cubics tested = 728 , chi(-1) = -1+0i, J(chi,chi) = +3-2i, |J|^2 = 13.000000 = q
+   (i)   degree-2 recursion + |c_j| = q for every j: failures = 0 (max ||c|-q| = 0.0e+00)
+   (ii)  deg-6 product, six roots of modulus sqrt(q), functional equation: failures = 0 (max ||alpha|-sqrt q| = 1.3e-14, max FE residual = 0.0e+00)
+   (iii) |S_3| = 2q^{3/2}, S^3 = -S_3/2: failures = 0
+ q = 17  cubics tested = 1632, chi(-1) = +1+0i, J(chi,chi) = -1+4i, |J|^2 = 17.000000 = q
+   (i)   degree-2 recursion + |c_j| = q for every j: failures = 0 (max ||c|-q| = 0.0e+00)
+   (ii)  deg-6 product, six roots of modulus sqrt(q), functional equation: failures = 0 (max ||alpha|-sqrt q| = 2.9e-14, max FE residual = 0.0e+00)
+   (iii) |S_3| = 2q^{3/2}, S^3 = -S_3/2: failures = 0
+ q = 29  cubics tested = 20  , chi(-1) = -1+0i, J(chi,chi) = -5-2i, |J|^2 = 29.000000 = q
+   (i)   degree-2 recursion + |c_j| = q for every j: failures = 0 (max ||c|-q| = 0.0e+00)
+   (ii)  deg-6 product, six roots of modulus sqrt(q), functional equation: failures = 0 (max ||alpha|-sqrt q| = 3.3e-14, max FE residual = 1.8e-15)
+   (iii) |S_3| = 2q^{3/2}, S^3 = -S_3/2: failures = 0
+
+ curve y^4 = f(x) over F_5: zeta numerator rebuilt from 6 point counts each
+   degree 6, six roots of modulus sqrt(q), functional equation: failures = 0 (max ||T|-1/sqrt q| = 1.3e-15, max FE residual = 0.0e+00)

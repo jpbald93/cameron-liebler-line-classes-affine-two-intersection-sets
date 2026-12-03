@@ -1,0 +1,23 @@
+You are being asked to verify a step of a finite-geometry argument from scratch. Work the mathematics out yourself from the definitions below; the conclusion is NOT given, and no previous write-up is available to you. If a step does not go through, say exactly where and why — an honest gap is worth more than a plausible-sounding proof.
+
+CONVENTIONS. Let q be an odd prime power with q = 1 (mod 4). Let E = GF(q^3), let Tr: E -> F_q be the trace and N: E -> F_q the norm. For a multiplicative character eta of F_q put eta(0) = 0. Let phi be the quadratic character of F_q and phi_E = phi o N. Let G(phi) = sum_x phi(x) e(x) be the quadratic Gauss sum, where e(x) = exp(2 pi i Tr_{F_q/F_p}(x)/p).
+
+Let iota in F_q satisfy iota^2 = -1. Let i denote the fourth root of unity used below; take i = iota (so i^2 = -1; note q = 1 mod 4, so F_q contains i).
+
+Let T_0 = ker Tr, a 2-dimensional F_q-subspace of E, so PG(T_0) is a projective line with q+1 points. For t in T_0 \ {0} define
+
+    rho(t) = t^((q^2-1)/2)   in E,
+    eps(<t>) = phi_E(1 + iota * rho(t))  in {+1,-1}.
+
+PART 1. Show that eps(<t>) is well defined on the projective point <t>: i.e. eps(<s t>) = eps(<t>) for every s in F_q^*, and eps does not depend on which square root iota of -1 is chosen.
+
+PART 2. For distinct points P = <Z>, R = <W> of PG(T_0), choose y in E^* with y^2 in F_q^* * Z * W (i.e. y^2 = c Z W for some c in F_q^*), and set
+
+    kappa(P,R) = phi( 2 N(y) Tr(y) ).
+
+(a) Show kappa is well defined: independent of the choice of y and of the representatives Z, W.
+(b) Show the cocycle identity kappa(P,R) kappa(R,U) kappa(U,P) = 1 for three pairwise distinct points P, R, U of PG(T_0).
+(c) Show that eps(P) eps(R) = kappa(P,R) for all distinct P, R in PG(T_0). This is the step to be verified: the two descriptions of the sign must agree pointwise, not merely up to a global sign.
+(d) Show that if eps' is any function on PG(T_0) with eps'(P) eps'(R) = kappa(P,R) for all P != R, then eps' = eps or eps' = -eps.
+
+Give complete derivations, with every identity you use stated explicitly (for instance, whatever you need about t, t^q, t^{q^2} for t in T_0, about norms of products, about the conic Tr(z^2) = 0, about quadratic Gauss sums, and about when phi of a rational function is constant on a conic). If you need an extra hypothesis (a field size condition, a nondegeneracy, a count of F_q-rational points), state it explicitly. Do not assert a step you have not justified.

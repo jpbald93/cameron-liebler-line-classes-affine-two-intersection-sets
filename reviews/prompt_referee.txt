@@ -1,0 +1,803 @@
+You are refereeing a mathematics manuscript for a serious journal (JCTA / Designs, Codes and Cryptography level).
+Be a hard, expert referee. The paper is a draft in finite geometry and character sums.
+
+YOUR JOB, in this order:
+1. Correctness. Go through every numbered statement (Theorem A-D, Lemmas 2.1, 3.1-3.5, 4.1, 4.2, 4.5, 5.1, 6.1, Cor 5.2) and say whether the proof is complete and correct. Flag any step that is wrong, unjustified, circular, or that uses a hypothesis not stated. Quote the exact line. This matters more than anything else: the paper claims complete proofs of all theorems.
+2. The load-bearing claim. The novelty claim is that Cameron-Liebler line classes with parameter (q^2-1)/2 were previously known only for q = 5, 9 (mod 12) and that this paper gives them for every q = 1 (mod 4), in particular q = 1 (mod 12). Check the logic by which the paper claims to remove the hypothesis gcd(q-1, q^2+q+1) = 1, and whether the Salié-sum evaluation really goes through when q = 1 (mod 3) (e.g. when q is a cube, or when -3 is a square).
+3. Completeness of the statements. Are the hypotheses sufficient? Is the "if and only if" in Theorem B justified (both directions)? Is Corollary 5.2 correct as stated? Is Theorem D's count consistent with Theorem B?
+4. Presentation. Is anything stated that the proofs do not support? Any claim in the abstract/introduction not proved in the body?
+
+FORMAT: a numbered list of findings. For each: severity (BLOCKER / MAJOR / MINOR / NIT), the location, what is wrong or missing, and the fix. End with a one-paragraph verdict (accept / minor revision / major revision / reject) and a list of the three things that most need the author's attention. Do not be polite; be exact. If a proof is correct, say so briefly and move on.
+
+Here is the manuscript LaTeX source:
+
+=========== MANUSCRIPT ===========
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\GF}{\mathbb{F}}
+\newcommand{\AG}{\mathrm{AG}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\M}{\mathcal M}
+\newcommand{\eps}{\varepsilon}
+
+\title[Cameron--Liebler line classes and two-intersection sets]{Cameron--Liebler line classes with parameter $\frac{q^2-1}{2}$ for every $q\equiv1\pmod 4$,\\ and affine two-intersection sets in $\AG(2,p^{2e})$}
+\author{Draft prepared for Josh (Cybeats Innovation)}
+\thanks{Prepared with substantial assistance from Claude (Anthropic). This is a draft of ``Paper B'' of the project ``Two-intersection sets of odd square order''. All arguments are to be checked by the human author(s) before submission. In line with publisher policies, the AI system would not be listed as an author.}
+\date{December 3, 2026}
+
+\begin{document}
+\begin{abstract}
+Let $q\equiv1\pmod 4$ be a prime power, let $E=\GF_{q^3}$, and let $\chi_E$ be the quartic character of $E$. We give an explicit Cameron--Liebler line class with parameter $(q^2-1)/2$ in $\PG(3,q)$ for every such $q$. In the Klein quadric $\{(X,Y)\in E^2:\Tr(XY)=0\}$ it consists of the points $\langle(X,Y)\rangle$ with $\chi_E(Y/X)\in\eps(\langle XY\rangle)\{1,i\}$. Here $\eps(\langle t\rangle)=\varphi_E\big(1+\iota\,t^{(q^2-1)/2}\big)$, with $\iota^2=-1$ in $\GF_q$, is an explicit sign on the projective line of trace-zero elements. To our knowledge, such classes were previously known only for $q\equiv5,9\pmod{12}$ (Feng, Momihara and Xiang; De Beule, Demeyer, Metsch and Rodgers), so the case $q\equiv1\pmod{12}$ is new. The proof uses Salié sums and two identities for conics, and needs no condition on $q$ modulo $3$.
+
+Second, let $\chi$ be a quartic character of $\GF_q$ and let $f$ be an irreducible cubic over $\GF_q$. We show that $\sum_{t\in\GF_q}\chi(f(t))$ is a fourth root of unity times the Jacobi sum $J(\chi,\chi)$, so its absolute value is exactly $\sqrt q$. As a consequence, the plane sections $\{v\in E:\Tr(v)=1,\ \N(v)\in C_j\cup C_{j+1}\}$, where the $C_j$ are the cosets of the fourth powers, are affine two-intersection sets of type $\big((q-\sqrt q)/2,(q+\sqrt q)/2\big)$ if and only if $q=p^{2e}$ with $p\equiv3\pmod4$. Before this, the only known infinite family of affine two-intersection sets of odd order was in characteristic~$3$. Finally, we count the lines of our classes through each point of $\PG(3,q)$. For $q=p^{2e}$ with $p\equiv3\pmod 4$, the points fall into exactly two classes, and Rodgers' construction applied to our line classes produces exactly these affine two-intersection sets.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A set $\mathcal L$ of lines of $\PG(3,q)$ is a \emph{Cameron--Liebler line class} with parameter $x$ if every line spread contains exactly $x$ lines of $\mathcal L$. Equivalently, every line $\ell$ meets exactly $x(q+1)+(q^2-1)[\ell\in\mathcal L]$ lines of $\mathcal L\setminus\{\ell\}$~\cite{CL82,Pe91}. Under the Klein correspondence these are the $x$-tight sets of the hyperbolic quadric $\mathcal Q^+(5,q)$. Cameron and Liebler conjectured that only trivial examples exist. Drudge~\cite{Dr99} and Bruen and Drudge~\cite{BD99} disproved this with an infinite family with $x=(q^2+1)/2$ for all odd $q$. A second infinite family, with $x=(q^2-1)/2$, was constructed by Feng, Momihara and Xiang~\cite{FMX15} and, independently, by De~Beule, Demeyer, Metsch and Rodgers~\cite{DDMR16}, for $q\equiv5$ or $9\pmod{12}$. It extended computer examples of Rodgers~\cite{Ro13} for the same congruence classes. Further families with $x=(q+1)^2/3$ exist for $q\equiv2\pmod3$~\cite{FMRXZ21}; see the survey~\cite{Ih24} for the current state of the art. In all these constructions for $x=(q^2-1)/2$ the condition $q\not\equiv1\pmod 3$, that is $\gcd(q-1,q^2+q+1)=1$, is used.
+
+Our first result removes this condition. Let $q\equiv1\pmod4$, $F=\GF_q$, $E=\GF_{q^3}$, and let $\Tr,\N$ denote trace and norm from $E$ to $F$. We use the model of~\cite{FMX15}: the points of $\mathcal Q^+(5,q)$ are the points $\langle(X,Y)\rangle$ of $\PG(E^2)$ with $\Tr(XY)=0$. Let $T_0=\ker\Tr$, let $\varphi,\chi$ be the quadratic and a quartic character of $F^*$, and put $\varphi_E=\varphi\circ\N$ and $\chi_E=\chi\circ\N$.
+
+\begin{definition}\label{def:eps}
+Fix $\iota\in F$ with $\iota^2=-1$. For $t\in T_0\setminus\{0\}$ put
+\[
+\eps(\langle t\rangle)=\varphi_E\big(1+\iota\,t^{(q^2-1)/2}\big)\in\{\pm1\}.
+\]
+By Lemma~\ref{lem:etawell} this depends only on the point $\langle t\rangle$ of the projective line $\PG(T_0)$, and not on the choice of $\iota$.
+\end{definition}
+
+The sign $\eps$ has a second description, which is the one the proof uses. For distinct points $P=\langle Z\rangle$, $R=\langle W\rangle$ of $\PG(T_0)$ put
+\[
+\kappa(P,R)=\varphi\big(2\,\N(y)\,\Tr(y)\big),\qquad\text{where }y\in E^*\text{ and }y^2\in F^*ZW .
+\]
+Then $\kappa$ is well defined, and $\eps(P)\eps(R)=\kappa(P,R)$ for all $P\ne R$ (Lemma~\ref{lem:kappa} and Proposition~\ref{prop:closed}). This determines $\eps$ up to a global sign.
+
+\begin{maintheorem}\label{thm:A}
+Let $q\equiv1\pmod4$ and let $A=\{i^j,i^{j+1}\}$ be a pair of cyclically adjacent fourth roots of unity. Then
+\[
+\M_A=\big\{\langle(X,Y)\rangle:\ X,Y\in E^*,\ \Tr(XY)=0,\ \chi_E(Y/X)\in\eps(\langle XY\rangle)\,A\big\}
+\]
+is a $\frac{q^2-1}{2}$-tight set of $\mathcal Q^+(5,q)$. Hence the corresponding set of lines is a Cameron--Liebler line class with parameter $(q^2-1)/2$ in $\PG(3,q)$.
+\end{maintheorem}
+
+For $q\equiv1\pmod{12}$ these are, as far as we know, the first Cameron--Liebler line classes with this parameter. For $q\in\{13,25,37,49\}$ they were found by computer in an earlier version of this project, as unions of orbits of the group $H$ of Remark~\ref{rem:classification}. For $q\le49$ the computer search also shows that the four sets $\M_A$ are the only such unions. Theorem~\ref{thm:A} explains the computer data and gives a uniform construction for all $q\equiv1\pmod4$. Section~\ref{sec:CL} contains the proof. It rests on three ingredients:
+\begin{itemize}[leftmargin=2em]
+\item the standard Fourier criterion for tight sets;
+\item an evaluation of Salié sums over $E$, which turns the criterion into a sum over a conic;
+\item an identity for three points of a conic (Lemma~\ref{lem:conic}), which says that $\kappa$ is a coboundary.
+\end{itemize}
+
+Our second topic is affine two-intersection sets. A set $\K$ of points of an affine plane is of type $(m,n)$ if every line meets it in $m$ or $n$ points, both values occurring. In $\AG(2,q)$ with $q$ odd such sets force $q$ to be a square and $\{m,n\}=\{(q\mp\sqrt q)/2\}$~\cite{TS81}. The only infinite family known so far lives in $\AG(2,3^{2e})$~\cite{FMX15,DDMR16}. It is obtained from the Cameron--Liebler classes by a construction of Rodgers~\cite{Ro13,Ro20}. In our setting these sets are plane sections of the norm form. Let $\Pi=\{v\in E:\Tr(v)=1\}$, an affine plane of order $q$. For $S\subseteq F^*$ put $\K_S=\{v\in\Pi:\N(v)\in S\}$.
+
+\begin{maintheorem}\label{thm:B}
+Let $p\equiv3\pmod4$ be a prime, $e\ge1$ and $q=p^{2e}$. Let $C_0,\dots,C_3$ be the cosets of the fourth powers in $\GF_q^*$, indexed so that $C_jC_k=C_{j+k}$, and let $S=C_j\cup C_{j+1}$. Then $\K_S$ is a set of type $\big((q-p^e)/2,(q+p^e)/2\big)$ in $\Pi$, of size $(q^2\pm q)/2$. For $q$ a power of a prime $p\equiv1\pmod4$, no such $\K_S$ is a set of type $\big((q-\sqrt q)/2,(q+\sqrt q)/2\big)$.
+\end{maintheorem}
+
+Theorem~\ref{thm:B} rests on an exact evaluation of a character sum.
+
+\begin{maintheorem}\label{thm:C}
+Let $q\equiv1\pmod4$, let $\chi$ be a character of order $4$ of $\GF_q^*$, and let $f\in\GF_q[t]$ be monic and irreducible of degree $3$, with roots $r_1$, $r_2=r_1^q$, $r_3=r_1^{q^2}$. Then $\lambda=(r_3-r_1)/(r_2-r_1)$ is a square in $E$, say $\lambda=u^2$, and
+\[
+\sum_{t\in\GF_q}\chi\big(f(t)\big)=-J(\chi,\chi)\,\chi_E(r_2-r_1)\,\varphi_E(1+u).
+\]
+In particular $\big|\sum_t\chi(f(t))\big|=\sqrt q$.
+\end{maintheorem}
+
+The Weil bound only gives $2\sqrt q$. The proof (Section~\ref{sec:cubic}) compares with the sum over $\GF_{q^3}$. There $f$ splits, and the sum becomes a quartic Legendre sum, for which we prove a closed form (Lemma~\ref{lem:legendre}). A $2$-adic argument then rules out the case of equal Frobenius eigenvalues.
+
+Our last result settles a question left open in the computer study: Rodgers' construction applied to the classes of Theorem~\ref{thm:A} gives exactly the sets of Theorem~\ref{thm:B}. Here $J(\chi,\chi)=a+bi$ is the Jacobi sum, and the Klein correspondence is the natural one of Lemma~\ref{lem:klein}.
+
+\begin{maintheorem}\label{thm:D}
+Let $q\equiv1\pmod4$, let $A=\{i^j,i^{j+1}\}$, and let $\mathcal L_A$ be the Cameron--Liebler line class of Theorem~\ref{thm:A} in $\PG(3,q)=\PG(E\oplus F)$. No line of $\mathcal L_A$ lies in the plane $\pi=E\oplus0$ or passes through the point $P=\langle(0,1)\rangle$. For $v\in E^*$, the number of lines of $\mathcal L_A$ through $\langle(v,1)\rangle$ is
+\[
+\frac{q^2+q}2-\frac{q+1}2\,\mathrm{Re}\Big((1-i)\,i^{-j}\,\chi_E(v)\,\overline{J(\chi,\chi)}\Big).
+\]
+So it takes at most the four values $\frac{q+1}2\big(q\pm(a+b)\big)$ and $\frac{q+1}2\big(q\pm(a-b)\big)$, and depends only on the coset of $\N(v)$ modulo fourth powers. If $q=p^{2e}$ with $p\equiv3\pmod4$, there are exactly two values, $\frac{q+1}2(q\pm p^e)$. The points on $\frac{q+1}2(q+p^e)$ lines of $\mathcal L_A$ are those $\langle(v,1)\rangle$ with $\N(v)\in S$, for a union $S$ of two adjacent cosets of the fourth powers.
+\end{maintheorem}
+
+So, for $p\equiv3\pmod4$, Rodgers' construction (intersect the point class with a plane $\{\Tr(\alpha v)=1\}$) yields the sets $\K_S$ of Theorem~\ref{thm:B}, up to the map $v\mapsto\alpha v$. This was observed by computer for $q=9$ and $49$; Theorem~\ref{thm:D} proves it in general (Section~\ref{sec:rodgers}). Its proof uses Theorem~\ref{thm:C} once more, now summed over the lines through a point.
+
+For $q\equiv5,9\pmod{12}$, Theorem~\ref{thm:A} gives a new proof that such line classes exist. For $q\le29$ they coincide with the classes of~\cite{FMX15} (Remark~\ref{rem:classification}). For $p=3$, Theorem~\ref{thm:B} gives a short new proof for the affine sets of~\cite{FMX15}. For $p>3$ the affine sets are new.
+
+\section{Characters, Gauss sums and Salié sums}\label{sec:prelim}
+
+Let $K$ be a finite field with $Q$ elements, $Q$ odd. All multiplicative characters $\eta$ of $K^*$, including the trivial one $\eps_0$, are extended by $\eta(0)=0$. Fix a non-trivial additive character $e_K$ and put
+\[
+G(\eta)=\sum_{x\in K}\eta(x)e_K(x),\qquad J(\eta_1,\eta_2)=\sum_{x\in K}\eta_1(x)\eta_2(1-x),
+\]
+so $G(\eps_0)=-1$. Let $\varphi_K$ be the quadratic character. We use the standard facts~\cite{BEW,IR90,LN97}:
+\begin{enumerate}[label=(G\arabic*),leftmargin=3em]
+\item $|G(\eta)|^2=Q$ for $\eta\ne\eps_0$, and $G(\varphi_K)^2=\varphi_K(-1)Q$.
+\item $J(\eta_1,\eta_2)=G(\eta_1)G(\eta_2)/G(\eta_1\eta_2)$ whenever $\eta_1\eta_2\ne\eps_0$.
+\item $J(\eta,\bar\eta)=-\eta(-1)$ for $\eta\ne\eps_0$.
+\item (Hasse--Davenport product formula) $G(\eta)G(\eta\varphi_K)=\bar\eta(4)\,G(\varphi_K)\,G(\eta^2)$ for every $\eta$.
+\item (Hasse--Davenport lifting) If $K'\supseteq K$ has degree $n$ and $e_{K'}=e_K\circ\Tr_{K'/K}$, then $G_{K'}(\eta\circ\N_{K'/K})=(-1)^{n-1}G(\eta)^n$ for $\eta\ne\eps_0$. Hence $J_{K'}(\eta_1\circ\N,\eta_2\circ\N)=(-1)^{n-1}J(\eta_1,\eta_2)^n$ if $\eta_1,\eta_2,\eta_1\eta_2\ne\eps_0$.
+\item $\sum_{y\in K}e_K(cy^2)=\varphi_K(c)G(\varphi_K)$ for $c\ne0$.
+\end{enumerate}
+From (G1) and (G2), $|J(\eta_1,\eta_2)|^2=Q$ if $\eta_1,\eta_2,\eta_1\eta_2\ne\eps_0$.
+
+\begin{lemma}[Salié sums]\label{lem:salie}
+For $a\in K^*$ and $b\in K$,
+\[
+\sum_{x\in K^*}\varphi_K(x)\,e_K(ax+b/x)=\varphi_K(a)\,G(\varphi_K)\sum_{y\in K,\ y^2=ab}e_K(2y).
+\]
+\end{lemma}
+\begin{proof}
+Call the two sides $L(b)$ and $R(b)$, as functions of $b\in K$. It suffices to show that $\sum_bL(b)e_K(-bt)=\sum_bR(b)e_K(-bt)$ for every $t\in K$. On the left, summing over $b$ first gives $Q\varphi_K(t)e_K(a/t)$ for $t\ne0$ (only $x=1/t$ survives) and $0$ for $t=0$. On the right, each $y\in K$ occurs for exactly one $b=y^2/a$, so the transform is $\varphi_K(a)G(\varphi_K)\sum_ye_K(2y-ty^2/a)$. For $t=0$ this is $0$. For $t\ne0$ write $2y-ty^2/a=-\tfrac ta(y-\tfrac at)^2+\tfrac at$ and use (G6) and (G1): the transform is $\varphi_K(a)\varphi_K(-t/a)G(\varphi_K)^2e_K(a/t)=Q\varphi_K(t)e_K(a/t)$.
+\end{proof}
+
+From now on $q\equiv1\pmod4$, $F=\GF_q$, $E=\GF_{q^3}$, $e$ is a non-trivial additive character of $F$ and $e_E=e\circ\Tr$. We write $\varphi$ and $\chi$ for the quadratic and a quartic character of $F^*$, and $\varphi_E=\varphi\circ\N$, $\chi_E=\chi\circ\N$. Since $\N$ maps $E^*$ onto $F^*$, $\varphi_E$ is the quadratic character of $E$ and $\chi_E$ has order $4$. For $s\in F^*$ we have $\N(s)=s^3$, so
+\begin{equation}\label{eq:restrict}
+\varphi_E(s)=\varphi(s),\qquad \chi_E(s)=\bar\chi(s)\qquad(s\in F^*).
+\end{equation}
+By (G5) and (G1), $G_E(\varphi_E)=G(\varphi)^3$ and therefore
+\begin{equation}\label{eq:gauss}
+G_E(\varphi_E)\,G(\varphi)=G(\varphi)^4=\big(\varphi(-1)q\big)^2=q^2 .
+\end{equation}
+Finally, $E$ contains no square root of a non-square of $F$, because $[E:F]=3$ is odd. Hence, for $y,y'\in E^*$,
+\begin{equation}\label{eq:noquad}
+(y'/y)^2\in F^*\ \Longrightarrow\ y'/y\in F^* .
+\end{equation}
+
+\section{Cameron--Liebler line classes with parameter \texorpdfstring{$(q^2-1)/2$}{(q\^{}2-1)/2}}\label{sec:CL}
+
+\subsection{The model and the Fourier criterion}
+Let $V=E\oplus E$ with the quadratic form $Q(X,Y)=\Tr(XY)$ and polar form $B\big((X,Y),(X',Y')\big)=\Tr(XY'+X'Y)$. Since the trace form of $E/F$ is non-degenerate, so is $B$. The subspaces $E\oplus0$ and $0\oplus E$ are totally singular of dimension $3$, so $Q$ is hyperbolic and its singular points form the Klein quadric $\mathcal Q^+(5,q)$. An explicit Klein correspondence between the lines of $\PG(3,q)=\PG(E\oplus F)$ and these points is given in Lemma~\ref{lem:klein}. For Theorem~\ref{thm:A} any Klein correspondence may be used. A set $\M$ of points of $\mathcal Q^+(5,q)$ is \emph{$x$-tight} if
+\begin{equation}\label{eq:tight}
+|R^\perp\cap\M|=x(q+1)+q^2[R\in\M]\qquad\text{for every point $R$ of $\mathcal Q^+(5,q)$}.
+\end{equation}
+By~\cite{CL82,Pe91}, a set $\mathcal L$ of lines is a Cameron--Liebler line class with parameter $x$ if and only if every line $\ell$ meets exactly $x(q+1)+(q^2-1)[\ell\in\mathcal L]$ lines of $\mathcal L\setminus\{\ell\}$. Under a Klein correspondence, the lines meeting $\ell$, including $\ell$ itself, correspond to the points of $R^\perp\cap\mathcal Q^+(5,q)$, where $R$ is the image of $\ell$. So $\mathcal L$ is a Cameron--Liebler line class with parameter $x$ if and only if its image is $x$-tight; see also~\cite[Result~2.1]{FMX15}.
+
+\begin{lemma}[Fourier criterion]\label{lem:fourier}
+Let $\M$ be a set of $x(q^2+q+1)$ points of $\mathcal Q^+(5,q)$, and let $D\subseteq V\setminus\{0\}$ be the set of vectors spanning points of $\M$. For $v\in V$ put $\widehat D(v)=\sum_{w\in D}e\big(B(v,w)\big)$. Then $\M$ is $x$-tight if and only if
+\[
+\widehat D(v)=-x+q^3[v\in D]\qquad\text{for every non-zero singular vector $v$.}
+\]
+\end{lemma}
+\begin{proof}
+Let $R=\langle v\rangle$. Since $D$ is closed under multiplication by $F^*$, $\widehat D(sv)=\widehat D(v)$ for $s\in F^*$, and so
+\[
+(q-1)|R^\perp\cap\M|=\#\{w\in D:B(v,w)=0\}=\frac1q\sum_{s\in F}\widehat D(sv)=\frac{|D|}q+\frac{q-1}q\widehat D(v).
+\]
+With $|D|=(q-1)x(q^2+q+1)$ this gives $q|R^\perp\cap\M|=x(q^2+q+1)+\widehat D(v)$. This equals $qx(q+1)+q^3[R\in\M]$ exactly when $\widehat D(v)=-x+q^3[R\in\M]$.
+\end{proof}
+
+\subsection{The sign function}
+Let $T_0=\{Z\in E:\Tr(Z)=0\}$, a $2$-dimensional $F$-subspace of $E$. For $Z_0\in T_0\setminus\{0\}$ consider the symmetric bilinear form and the quadratic form
+\[
+\beta_{Z_0}(u,v)=\Tr(uv/Z_0),\qquad q_{Z_0}(y)=\beta_{Z_0}(y,y)=\Tr(y^2/Z_0)
+\]
+on the $3$-dimensional $F$-space $E$, and the cone $\mathcal C_{Z_0}=\{y\in E:q_{Z_0}(y)=0\}$.
+
+\begin{lemma}\label{lem:conic}
+Let $Z_0\in T_0\setminus\{0\}$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $\beta_{Z_0}$ is non-degenerate and $\varphi(\det\beta_{Z_0})=\varphi(\N(Z_0))$. So $\mathcal C_{Z_0}$ defines a non-degenerate conic in $\PG(E)\cong\PG(2,q)$, with $q+1$ points.
+\item $\langle Z_0\rangle$ lies on the conic, and its tangent line there is $\PG(T_0)$. In particular $\Tr(y)\ne0$ for every $y\in\mathcal C_{Z_0}\setminus F Z_0$.
+\item If $\langle a\rangle,\langle b\rangle,\langle c\rangle$ are three distinct points of the conic, then
+\[
+\varphi\big(2\,\beta_{Z_0}(a,b)\,\beta_{Z_0}(b,c)\,\beta_{Z_0}(c,a)\big)=\varphi\big(\N(Z_0)\big).
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $b_1,b_2,b_3$ be an $F$-basis of $E$, and let $M_\alpha$ be the matrix of multiplication by $\alpha\in E$. The Gram matrix of $(u,v)\mapsto\Tr(\alpha uv)$ is $M_\alpha^{\mathsf T}\Gamma$, where $\Gamma=(\Tr(b_ib_j))$. Its determinant is $\N(\alpha)\det\Gamma$. Writing $\sigma(z)=z^q$, we have $\Gamma=U^{\mathsf T}U$ with $U=(\sigma^k(b_i))_{k,i}$. Now $\sigma(\det U)=\det U$, because $\sigma$ permutes the rows of $U$ cyclically and a $3$-cycle is even. So $\det U\in F^*$, and $\det\Gamma=(\det U)^2$ is a non-zero square. With $\alpha=Z_0^{-1}$ this gives (a).
+(b) $q_{Z_0}(Z_0)=\Tr(Z_0)=0$ and $\beta_{Z_0}(y,Z_0)=\Tr(y)$. So the polar line of $\langle Z_0\rangle$ is $\PG(T_0)$, which is the tangent line, and it meets the conic only in $\langle Z_0\rangle$.
+(c) Three distinct points of a non-degenerate conic are not collinear, so $a,b,c$ is a basis. The Gram matrix of $\beta_{Z_0}$ on $(a,b,c)$ has zero diagonal, so its determinant is $2\beta(a,b)\beta(b,c)\beta(c,a)$. It also equals $\det\beta_{Z_0}\cdot\det(a,b,c)^2$, with $\det(a,b,c)$ taken with respect to $b_1,b_2,b_3$. Now apply (a).
+\end{proof}
+
+\begin{lemma}\label{lem:kappa}
+Let $P=\langle Z\rangle\ne R=\langle W\rangle$ be points of $\PG(T_0)$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item There is $y\in E^*$ with $y^2\in F^*ZW$. It is unique up to a factor in $F^*$, and $\Tr(y)\ne0$. Hence $\kappa(P,R)=\varphi(2\N(y)\Tr(y))\in\{\pm1\}$ is well defined, and $\kappa(P,R)=\kappa(R,P)$.
+\item $\kappa(P,R)\,\kappa(R,U)\,\kappa(U,P)=1$ for pairwise distinct $P,R,U$.
+\item There is $\eps':\PG(T_0)\to\{\pm1\}$ with $\eps'(P)\eps'(R)=\kappa(P,R)$ for all $P\ne R$, and it is unique up to sign.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Since $\varphi_E(sZW)=\varphi(s)\varphi_E(ZW)$ for $s\in F^*$, some $sZW$ is a square in $E$. If $y^2,y'^2\in F^*ZW$, then $y'/y\in F^*$ by~\eqref{eq:noquad}, and $\N(sy)\Tr(sy)=s^4\N(y)\Tr(y)$. The element $y$ lies on the cone $\mathcal C_W$, because $y^2/W\in F^*Z\subseteq T_0$, and $y\notin FW$, because otherwise $Z\in F^*W$. So $\Tr(y)\ne0$ by Lemma~\ref{lem:conic}(b).
+(b) Let $U=\langle Z_U\rangle$. Choose $y_1$ with $y_1^2\in F^*Z_UZ$ and $y_2$ with $y_2^2\in F^*Z_UW$. Then $y_3=y_1y_2/Z_U$ satisfies $y_3^2\in F^*ZW$. Since $\N(y_3)=\N(y_1)\N(y_2)/\N(Z_U)$ and $\varphi(8)=\varphi(2)$, we get
+\[
+\kappa(U,P)\kappa(U,R)\kappa(P,R)=\varphi\big(2\,\N(Z_U)\,\Tr(y_1)\Tr(y_2)\Tr(y_1y_2/Z_U)\big).
+\]
+Now $y_1,y_2,Z_U$ lie on $\mathcal C_{Z_U}$ and represent three distinct points: $y_1\notin FZ_U$ as in (a), and $y_1\notin Fy_2$ since $P\ne R$. Also $\Tr(y_k)=\beta_{Z_U}(y_k,Z_U)$ and $\Tr(y_1y_2/Z_U)=\beta_{Z_U}(y_1,y_2)$. By Lemma~\ref{lem:conic}(c) the right side is $\varphi(\N(Z_U))^2=1$.
+(c) Fix $P_0$, put $\eps'(P_0)=1$ and $\eps'(P)=\kappa(P_0,P)$ for $P\ne P_0$. Then (b) gives $\eps'(P)\eps'(R)=\kappa(P,R)$. Conversely, $\eps'(P_0)$ determines $\eps'$.
+\end{proof}
+
+Next we show that the explicit sign of Definition~\ref{def:eps} is such a function.
+
+\begin{lemma}\label{lem:etawell}
+Let $t\in T_0\setminus\{0\}$ and $\rho=t^{(q^2-1)/2}$. Then $1+t^{q-1}=-t^{q^2-1}=(\iota\rho)^2$, and $1\pm\iota\rho\ne0$. Moreover $\varphi_E(1+\iota\rho)=\varphi_E(1-\iota\rho)$, and this value is unchanged if $t$ is replaced by $st$ with $s\in F^*$.
+\end{lemma}
+\begin{proof}
+Dividing $t+t^q+t^{q^2}=0$ by $t$ gives $1+t^{q-1}+t^{q^2-1}=0$, and $(\iota\rho)^2=-t^{q^2-1}$. If $\iota\rho=\mp1$, then $t^{q^2-1}=-1$ and so $t^{q-1}=0$, which is impossible. Next, $(1+\iota\rho)(1-\iota\rho)=1+t^{q^2-1}=-t^{q-1}$, which is a square in $E$ because $-1\in F$ is a square in $E$. Finally $(st)^{(q^2-1)/2}=(s^{q-1})^{(q+1)/2}\rho=\rho$.
+\end{proof}
+
+\begin{lemma}[Tangent lines]\label{lem:tangent}
+Let $\mathcal C$ be a non-degenerate conic in $\PG(2,q)$, $q$ odd, defined over $F$. Let $G$ be a quartic form over $F$ which over $\overline F$ is a product of four linear forms, each defining a tangent line of $\mathcal C$. Then $\varphi(G(z))$ is the same for all $z$ representing points of $\mathcal C(F)$ with $G(z)\ne0$.
+\end{lemma}
+\begin{proof}
+$\mathcal C$ has an $F$-rational point (Chevalley--Warning), so there is a parametrisation $z:\PG(1,q)\to\mathcal C$ by binary quadratic forms over $F$, bijective on $F$-points and an isomorphism over $\overline F$. A tangent line, defined over $\overline F$, meets $\mathcal C$ in a single point with multiplicity $2$. Since $z$ is an isomorphism, the binary quadratic form $\ell(z(s))$ (which is not identically zero) has a double root. So $\ell(z(s))=c_\ell\,m(s)^2$ over $\overline F$, with $m$ a linear form. Hence the binary octic $G(z(s))\in F[s_0,s_1]$ is non-zero and all its roots have even multiplicity. Factorising it over $F$ (which is perfect) gives $G(z(s))=c\,H(s)^2$ with $H\in F[s_0,s_1]$ and $c\in F^*$. So $\varphi(G(z(s)))=\varphi(c)$ whenever $G(z(s))\ne0$. Finally, $G(\lambda z)=\lambda^4G(z)$, so other representatives give the same value.
+\end{proof}
+
+\begin{proposition}\label{prop:closed}
+The function $\eps$ of Definition~\ref{def:eps} satisfies $\eps(P)\eps(R)=\kappa(P,R)$ for all $P\ne R$ in $\PG(T_0)$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:kappa}(c) it suffices to find a point $P_0$ and a constant $c_0$ with $\eps(R)\kappa(P_0,R)=c_0$ for all $R\ne P_0$. Indeed, then $\eps=c_0\eps'(P_0)\eps'$ off $P_0$. Doing the same for a second point $P_1$ and comparing at a third point gives $\eps=\pm\eps'$ everywhere.
+
+Choose $P_0=\langle t_0\rangle$ with $t_0=\tau^2$ a square in $E$; this is possible because $\varphi_E(st_0)=\varphi(s)\varphi_E(t_0)$. Let $R\ne P_0$. Pick a representative $t$ of $R$ with $t_0t$ a square, say $t_0t=y^2$, and put $z=y/\tau$, so that $t=z^2$. Then:
+\begin{itemize}[leftmargin=2em]
+\item $t^{(q^2-1)/2}=z^{q^2-1}=\sigma^2(z)/z$, where $\sigma(z)=z^q$. So $\eps(R)=\varphi_E\big(z+\iota\sigma^2(z)\big)\varphi_E(z)$.
+\item $\kappa(P_0,R)=\varphi(2\N(y)\Tr(y))=\varphi\big(2\N(\tau)\N(z)\Tr(\tau z)\big)$.
+\end{itemize}
+Since $\varphi_E(z)=\varphi(\N(z))$,
+\[
+\eps(R)\,\kappa(P_0,R)=\varphi\big(2\N(\tau)\big)\cdot\varphi\big(G(z)\big),\qquad G(z)=\N\big(z+\iota\sigma^2(z)\big)\,\Tr(\tau z).
+\]
+Here $z$ and $\tau$ lie on the conic $\mathcal C_0=\{z:\Tr(z^2)=0\}$, because $\Tr(z^2)=\Tr(t)=0$ and $\Tr(\tau^2)=\Tr(t_0)=0$. Also $\langle z\rangle\ne\langle\tau\rangle$, since $R\ne P_0$.
+
+We check that $G$ satisfies the hypotheses of Lemma~\ref{lem:tangent}. The forms $\Tr(z^2)$, $\Tr(\tau z)$ and $\N(z+\iota\sigma^2(z))$ are $F$-valued forms on $E$ (recall $\iota\in F$). We extend them to $E\otimes_F\overline F$ and use the isomorphism $E\otimes_F\overline F\cong\overline F^{\,3}$ that extends $z\mapsto(z_0,z_1,z_2)=(z,z^q,z^{q^2})$, for a fixed embedding $E\subset\overline F$. In these coordinates $\sigma^2$ acts by $(z_0,z_1,z_2)\mapsto(z_2,z_0,z_1)$. Under it, $\Tr(z^2)=z_0^2+z_1^2+z_2^2$, $\Tr(\tau z)=\sum_k\tau_kz_k$, and
+\[
+\N\big(z+\iota\sigma^2(z)\big)=(z_0+\iota z_2)(z_1+\iota z_0)(z_2+\iota z_1).
+\]
+On the line $z_0=-\iota z_2$ the conic equation becomes $z_1^2=0$, so this line is tangent to $\mathcal C_0$. By symmetry so are the other two factors. The line $\Tr(\tau z)=0$ is the tangent at $\langle\tau\rangle$.
+
+Moreover $G(z)\ne0$ for our $z$. First, $\Tr(\tau z)\ne0$ because $\langle z\rangle\ne\langle\tau\rangle$. Second, if $z+\iota\sigma^2(z)=0$, then taking norms gives $\N(z)=\N(-\iota\sigma^2(z))=-\iota^3\N(z)=\iota\N(z)$, so $z=0$ because $\iota\ne1$.
+
+By Lemma~\ref{lem:tangent}, $\varphi(G(z))$ is constant, and the proposition follows.
+\end{proof}
+
+So $\eps$ is, up to sign, the unique solution of $\eps(P)\eps(R)=\kappa(P,R)$. Equivalently, along any conic $\mathcal C_{Z_0}$ the map $\langle y\rangle\mapsto\langle y^2/Z_0\rangle$ is a bijection onto $\PG(T_0)$, injective by~\eqref{eq:noquad}, and $\eps(\langle y^2/Z_0\rangle)=\eps(\langle Z_0\rangle)\varphi(2\N(y)\Tr(y))$. We checked that for $q=13,17$, $\eps$ is not $\pm\varphi(G)$ for any binary form $G$ of degree $2$ or $4$ on $T_0$. Also $\eps$ is invariant under $\sigma$, since $\varphi_E\circ\sigma=\varphi_E$.
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+Let $A=\{i^j,i^{j+1}\}$ and let
+\[
+D=\{(X,Y):X,Y\in E^*,\ XY\in T_0,\ \chi_E(Y/X)\,\eps(\langle XY\rangle)\in A\}
+\]
+be the set of vectors spanning the points of $\M_A$. Put $D_0=\{(X,Y):X,Y\in E^*,\ XY\in T_0\}$ and, for $w=(X,Y)\in D_0$, $u_w=\chi_E(Y/X)\eps(\langle XY\rangle)$.
+
+\emph{Size.} Fix $X$ and a point $\langle Z\rangle$ of $\PG(T_0)$. As $Y$ runs over $F^*Z/X$, the value $\chi_E(Y/X)=\chi_E(Z)\varphi_E(X)\bar\chi(s)$ (for $Y=sZ/X$) takes each fourth root of unity $(q-1)/4$ times, by~\eqref{eq:restrict}. So $|D|=\tfrac12|D_0|=\tfrac12(q^3-1)(q^2-1)$, and $|\M_A|=x(q^2+q+1)$ with $x=(q^2-1)/2$.
+
+\emph{Expansion.} For $u\in\{\pm1,\pm i\}$ we have $\mathbf 1_A(u)=\frac12+2\,\mathrm{Re}(cu)$ with $c=\frac{1-i}{4}i^{-j}$. Since $u_{-w}=u_w$, the term with $\bar u_w$ is the complex conjugate of the term with $u_w$, and
+\begin{equation}\label{eq:Dhat}
+\widehat D(v)=\tfrac12\,\widehat S(v)+2\,\mathrm{Re}\big(c\,\Phi(v)\big),\qquad
+\widehat S(v)=\sum_{w\in D_0}e(B(v,w)),\quad \Phi(v)=\sum_{w\in D_0}u_w\,e(B(v,w)).
+\end{equation}
+We parametrise $D_0$ by $(X,Z)\in E^*\times(T_0\setminus\{0\})$, with $Y=Z/X$. For $v=(X_0,Y_0)$ we have $B(v,w)=\Tr(X_0Z/X+Y_0X)$. Also $\chi_E(Y/X)=\chi_E(Z)\varphi_E(X)$, since $\chi_E(X)^{-2}=\varphi_E(X)$.
+
+\emph{The term $\widehat S$.} Since $T_0^\perp=F$ for the trace form, $\sum_{Z\in T_0\setminus0}e_E(aZ)=q^2[a\in F]-1$. Hence
+\[
+\widehat S(v)=q^2\!\!\sum_{X\in E^*,\ X_0/X\in F}\!\! e_E(Y_0X)-\sum_{X\in E^*}e_E(Y_0X).
+\]
+Let $v$ be singular, so $\Tr(X_0Y_0)=0$. If $X_0Y_0\ne0$, the first sum runs over $X\in F^*X_0$ and equals $q-1$, and the second is $-1$; so $\widehat S(v)=q^3-q^2+1$. If $Y_0=0\ne X_0$, then $\widehat S(v)=q^2(q-1)-(q^3-1)=1-q^2$. If $X_0=0\ne Y_0$, then $\widehat S(v)=(q^2-1)\cdot(-1)=1-q^2$.
+
+\emph{The term $\Phi$ at non-generic points.} If $Y_0=0$, substitute $X\mapsto X_0Z/X$ in the sum over $X$:
+\[
+\Phi(v)=\sum_{Z}\chi_E(Z)\eps(\langle Z\rangle)\sum_X\varphi_E(X)e_E(X_0Z/X)=G_E(\varphi_E)\,\varphi_E(X_0)\sum_{Z\in T_0\setminus0}\bar\chi_E(Z)\eps(\langle Z\rangle)=0.
+\]
+The last sum vanishes because, by~\eqref{eq:restrict}, $\sum_{s\in F^*}\bar\chi_E(sZ)=\bar\chi_E(Z)\sum_s\chi(s)=0$. If $X_0=0$, then $\Phi(v)$ contains the factor $\sum_Z\chi_E(Z)\eps(\langle Z\rangle)=0$ in the same way.
+
+\emph{The term $\Phi$ at generic points.} Let $X_0Y_0\ne0$ and put $W=X_0Y_0\in T_0\setminus\{0\}$. Lemma~\ref{lem:salie} over $E$, with $a=Y_0$ and $b=X_0Z$, gives
+\[
+\Phi(v)=G_E(\varphi_E)\varphi_E(Y_0)\sum_{Z\in T_0\setminus0}\chi_E(Z)\eps(\langle Z\rangle)\sum_{y^2=WZ}e_E(2y).
+\]
+The pairs $(Z,y)$ with $y^2=WZ$ correspond to the elements $y\in\mathcal C_W\setminus\{0\}$, via $Z=y^2/W$. Using $\chi_E(y^2/W)=\varphi_E(y)\bar\chi_E(W)$,
+\[
+\Phi(v)=G_E(\varphi_E)\varphi_E(Y_0)\bar\chi_E(W)\sum_{y\in\mathcal C_W\setminus0}\varphi_E(y)\,\eps(\langle y^2/W\rangle)\,e\big(2\Tr(y)\big).
+\]
+The elements $y\in F^*W$ contribute $\varphi_E(W)\eps(\langle W\rangle)\sum_{s\in F^*}\varphi(s)=0$. Any other $y$ is $sy_P$ with $s\in F^*$, for a representative $y_P$ of one of the $q$ points $P\ne\langle W\rangle$ of the conic. Summing over $s$ gives $G(\varphi)\varphi(2\Tr(y_P))$, since $\Tr(y_P)\ne0$. By Proposition~\ref{prop:closed}, with $y_P^2=W\cdot(y_P^2/W)$ and $\langle y_P^2/W\rangle\ne\langle W\rangle$,
+\[
+\eps(\langle y_P^2/W\rangle)=\eps(\langle W\rangle)\,\kappa\big(\langle W\rangle,\langle y_P^2/W\rangle\big)=\eps(\langle W\rangle)\,\varphi\big(2\N(y_P)\Tr(y_P)\big).
+\]
+Hence each of the $q$ points contributes $G(\varphi)\varphi_E(y_P)\varphi(\N(y_P))\eps(\langle W\rangle)=G(\varphi)\eps(\langle W\rangle)$. By~\eqref{eq:gauss},
+\[
+\Phi(v)=q\,G_E(\varphi_E)G(\varphi)\,\varphi_E(Y_0)\bar\chi_E(X_0Y_0)\,\eps(\langle W\rangle)=q^3\,\chi_E(Y_0/X_0)\,\eps(\langle X_0Y_0\rangle)=q^3u_v .
+\]
+
+\emph{Conclusion.} Let $v$ be a non-zero singular vector and $x=(q^2-1)/2$. If $X_0Y_0\ne0$, then by~\eqref{eq:Dhat}
+\[
+\widehat D(v)=\frac{q^3-q^2+1}2+2q^3\,\mathrm{Re}(cu_v)=-x+q^3\Big(\frac12+2\mathrm{Re}(cu_v)\Big)=-x+q^3\,\mathbf 1_A(u_v)=-x+q^3[v\in D].
+\]
+If $X_0Y_0=0$, then $v\notin D$ and $\widehat D(v)=(1-q^2)/2=-x$. Lemma~\ref{lem:fourier} completes the proof. \qed
+
+\subsection{Remarks}
+
+\begin{remark}[Uniqueness within the ansatz]\label{rem:unique}
+The computation shows more. Let $\eps':\PG(T_0)\to\{\pm1\}$ be arbitrary and define $\M'_A$ as above with $\eps'$ in place of $\eps$. Then $\M'_A$ is tight if and only if $\eps'=\pm\eps$. Indeed, replacing $X_0$ by $sX_0$ ($s\in F^*$) multiplies both $\Phi(v)$ and $u_v$ by $\chi(s)$. So tightness at generic points forces $\Phi(v)=q^3u_v$, that is $\sum_{P\ne\langle W\rangle}\varphi(2\N(y_P)\Tr(y_P))\,\eps'(\langle y_P^2/W\rangle)=q\,\eps'(\langle W\rangle)$ for every $W$. This sum of $q$ signs equals $\pm q$ only if every term equals $\eps'(\langle W\rangle)$, which is $\kappa=\eps'\otimes\eps'$.
+\end{remark}
+
+\begin{remark}[Computer classification]\label{rem:classification}
+Let $H=\{(X,Y)\mapsto(\mu X,\mu^{-1}Y):\mu\in(E^*)^2\}$. The point $\langle(X,Y)\rangle$ with $XY\ne0$ determines $\langle XY\rangle\in\PG(T_0)$ and $\chi_E(Y/X)$, and these two invariants separate the $4(q+1)$ generic $H$-orbits. Indeed, the stabiliser in $H$ of a generic point is $\{\pm1\}$ ($-1=\iota^2$ is a square), so each orbit has $(q^3-1)/4$ points. There are $(q^3-1)(q+1)$ generic points and $4(q+1)$ values of the invariants, each of which occurs, so every fibre is a single orbit. So $\M_A$ is a union of $2(q+1)$ of them. An earlier CP-SAT computation found all tight unions of $2(q+1)$ generic $H$-orbits for $q\in\{5,9,13,17,25,29,37,49\}$. There are exactly four for each $q$, and they are exactly the four sets $\M_A$; for this check $\eps$ was computed from Definition~\ref{def:eps}. For $q\equiv5,9\pmod{12}$ the classes of~\cite{FMX15} are also unions of $2(q+1)$ generic $H$-orbits. So for $q\in\{5,9,17,29\}$ they are among the sets $\M_A$. We have not compared the two descriptions for general $q\equiv5,9\pmod{12}$.
+\end{remark}
+
+\begin{remark}
+Unlike the earlier constructions, the proof never uses $\gcd(q-1,q^2+q+1)=1$; this is why $q\equiv1\pmod{12}$ is included. The two fibres of $\eps$ have sizes $\{7,7\}$, $\{6,12\}$, $\{8,18\}$, $\{19,19\}$, $\{18,32\}$, $\{31,31\}$, $\{36,38\}$ for $q=13,17,25,37,49,61,73$. We have no formula for these sizes.
+\end{remark}
+\section{Quartic character sums of irreducible cubics}\label{sec:cubic}
+
+In Lemmas~\ref{lem:2} and~\ref{lem:legendre}, $K$ is a finite field with $Q\equiv1\pmod4$ elements, $\chi$ is a character of order $4$ of $K^*$ and $\varphi=\chi^2$; the trivial character is $\eps_0$.
+
+\begin{lemma}\label{lem:2}
+$\varphi(2)=\chi(-1)=(-1)^{(Q-1)/4}$.
+\end{lemma}
+\begin{proof}
+Let $\iota\in K$ have order $4$. Then $2=-\iota(1+\iota)^2$, so $\varphi(2)=\varphi(-\iota)=\varphi(\iota)$, because $\varphi(-1)=1$. If $g$ generates $K^*$, then $\iota=g^{k(Q-1)/4}$ with $k$ odd and $-1=g^{(Q-1)/2}$. Hence $\varphi(\iota)=(-1)^{k(Q-1)/4}=(-1)^{(Q-1)/4}$ and $\chi(-1)=\chi(g)^{(Q-1)/2}=(-1)^{(Q-1)/4}$.
+\end{proof}
+
+\begin{lemma}[Quartic Legendre sums]\label{lem:legendre}
+For every $\lambda\in K^*$,
+\[
+H(\lambda):=\sum_{x\in K}\chi\big(x(x-1)(x-\lambda)\big)=J(\chi,\chi)\sum_{\substack{u\in K\\u^2=\lambda}}\varphi(1-u).
+\]
+In particular $H(\lambda)=0$ unless $\lambda$ and $1-\lambda$ are both squares. If $\lambda\neq1$ and both are non-zero squares, then $H(\lambda)=2\varphi(1+u)J(\chi,\chi)$ for either square root $u$ of $\lambda$, and $|H(\lambda)|=2\sqrt Q$.
+\end{lemma}
+
+\begin{proof}
+Let $g(\lambda)=\sum_{u^2=\lambda}\varphi(1-u)$. A function on $K^*$ is determined by its sums against all characters, so it suffices to show $\widehat H(\eta)=J(\chi,\chi)\,\widehat g(\eta)$ for every character $\eta$, where $\widehat h(\eta)=\sum_{\lambda\in K^*}\eta(\lambda)h(\lambda)$.
+
+For $x\ne0$, substituting $\lambda=xm$ gives $\sum_\lambda\eta(\lambda)\chi(x-\lambda)=\eta\chi(x)J(\eta,\chi)$. Hence
+\[
+\widehat H(\eta)=J(\eta,\chi)\sum_x\varphi\eta(x)\chi(x-1)=\chi(-1)\,J(\eta,\chi)\,J(\varphi\eta,\chi).
+\]
+On the other side, $\widehat g(\eta)=\sum_{u\ne0}\eta(u^2)\varphi(1-u)=J(\eta^2,\varphi)$.
+
+Suppose first that $\eta\notin\{\chi,\bar\chi\}$. Then $\eta\chi$, $\eta\chi^3$ and $\eta^2\varphi$ are non-trivial, and (G2), (G4) give
+\[
+\widehat H(\eta)=\chi(-1)G(\chi)^2\frac{G(\eta)G(\eta\varphi)}{G(\eta\chi)G(\eta\chi\varphi)}
+=\chi(-1)G(\chi)^2\frac{\bar\eta(4)G(\varphi)G(\eta^2)}{\overline{\eta\chi}(4)G(\varphi)G(\eta^2\varphi)}
+=\chi(-1)\chi(4)\,\frac{G(\chi)^2G(\eta^2)}{G(\eta^2\varphi)} .
+\]
+By Lemma~\ref{lem:2}, $\chi(4)=\varphi(2)=\chi(-1)$, so $\chi(-1)\chi(4)=1$. Also $J(\chi,\chi)\widehat g(\eta)=\frac{G(\chi)^2}{G(\varphi)}\cdot\frac{G(\eta^2)G(\varphi)}{G(\eta^2\varphi)}$, which is the same.
+
+If $\eta=\bar\chi$, then $\varphi\eta=\chi$, and (G3) gives $\widehat H(\bar\chi)=\chi(-1)\cdot(-\chi(-1))\cdot J(\chi,\chi)=-J(\chi,\chi)$. Also $\widehat g(\bar\chi)=J(\varphi,\varphi)=-\varphi(-1)=-1$. If $\eta=\chi$, then $\varphi\eta=\bar\chi$ and in the same way $\widehat H(\chi)=-J(\chi,\chi)=J(\chi,\chi)\widehat g(\chi)$.
+
+For the last statement: if $\lambda$ is a non-square, $g(\lambda)=0$. If $\lambda=u^2$ with $u\ne0$, then $g(\lambda)=\varphi(1-u)+\varphi(1+u)$ and $\varphi(1-u)\varphi(1+u)=\varphi(1-\lambda)$. If $\lambda\ne1$ this is $0$ when $1-\lambda$ is a non-square and $2\varphi(1+u)$ when it is a square. Finally $|J(\chi,\chi)|=\sqrt Q$ because $\chi^2=\varphi\ne\eps_0$.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:legendre} is a finite-field analogue of a quadratic transformation of the Gauss hypergeometric function. It may be equivalent to one of Greene's transformation formulas~\cite{Gr87}; we have not checked this, and the short proof above is self-contained.
+\end{remark}
+
+\subsection*{Proof of Theorem~\ref{thm:C}}
+
+Let $f$ and $r_1,r_2,r_3$ be as in Theorem~\ref{thm:C}. For $n\ge1$ let $F_n=\GF_{q^n}$ and
+\[
+S_n=\sum_{x\in F_n}\chi\big(\N_{F_n/F}(f(x))\big),
+\]
+so that $S_1=S:=\sum_{t\in F}\chi(f(t))$, and $S_3=\sum_{x\in E}\chi_E(f(x))$.
+
+\begin{proposition}[Weil]\label{prop:weil}
+There are algebraic integers $\alpha_1,\alpha_2$ with $|\alpha_1|=|\alpha_2|=\sqrt q$ such that $S_n=-(\alpha_1^n+\alpha_2^n)$ for all $n\ge1$.
+\end{proposition}
+\begin{proof}
+This is a case of Weil's theorem on multiplicative character sums~\cite{We48}; see also~\cite[Ch.~II]{Sch04}. For the reader's convenience we derive it from two standard facts: the Riemann hypothesis for curves, and the Riemann--Hurwitz formula~\cite{Ros02}.
+
+\emph{Rationality.} Let $\psi(h)=\chi\big(\prod_{f(r)=0}h(r)\big)=\chi(\mathrm{Res}(f,h))$ for $h\in F[x]$. Then $\psi(h)=\chi(\N_{E/F}(h(r_1)))$ depends only on $h$ modulo $f$. It is a non-trivial character of $(F[x]/(f))^*\cong E^*$, extended by $0$. For $n\ge3$ the monic $h$ of degree $n$ run through every residue class modulo $f$ exactly $q^{n-3}$ times, so $\sum_{\deg h=n}\psi(h)=0$. Hence
+\[
+L(\psi,T)=\sum_{h\ \mathrm{monic}}\psi(h)T^{\deg h}=\prod_P\big(1-\psi(P)T^{\deg P}\big)^{-1}
+\]
+is a polynomial of degree at most $2$ with coefficients in $\mathbb Z[i]$ and constant term $1$. Here $P$ runs over the monic irreducible polynomials. Now group the $x\in F_n$ by their minimal polynomials $P$, of degree $d\mid n$. For such $x$ we have $\N_{F_n/F}(f(x))=\N_{F_d/F}(f(x))^{n/d}$ and $\N_{F_d/F}(f(x))=\mathrm{Res}(P,f)=(-1)^d\mathrm{Res}(f,P)$. Therefore $S_n=\chi(-1)^n\sum_{d\mid n}\sum_{\deg P=d}d\,\psi(P)^{n/d}$. Comparing with the logarithmic derivative of the Euler product gives $\exp\big(\sum_{n\ge1}S_nT^n/n\big)=L(\psi,\chi(-1)T)$. So there are algebraic integers $\alpha_1,\alpha_2$ (a priori one of them may be $0$) with $S_n=-(\alpha_1^n+\alpha_2^n)$ for all $n$. The same holds with $\chi$ replaced by $\chi^2$ or $\chi^3$; call these polynomials $L_1,L_2,L_3$.
+
+\emph{Size.} Let $\mathcal C$ be the smooth projective model of $y^4=f(x)$. Since $f$ is squarefree of degree $3$ and $q$ is odd, $x:\mathcal C\to\PG(1)$ has degree $4$ and is totally and tamely ramified over the three roots of $f$ and over $\infty$. By Riemann--Hurwitz, $\mathcal C$ is geometrically irreducible of genus $3$. It has one point over $x=\infty$, which is rational. For $a\in F_n$, the number of $y\in F_n$ with $y^4=a$ is $\sum_{j=0}^3\chi_n^j(a)$ with $\chi_n=\chi\circ\N_{F_n/F}$ (with $\chi_n^0(0)=1$). Hence $\#\mathcal C(F_n)=q^n+1+\sum_{j=1}^3S_n(\chi^j)$, and the zeta function of $\mathcal C$ is $L_1(T)L_2(T)L_3(T)/((1-T)(1-qT))$. By the Riemann hypothesis for curves, the numerator has degree $2g=6$ and all its reciprocal roots have absolute value $\sqrt q$. Since each $L_j$ has degree at most $2$, each has degree exactly $2$, and $|\alpha_1|=|\alpha_2|=\sqrt q$.
+\end{proof}
+
+\begin{lemma}\label{lem:S3}
+$\lambda$ and $1-\lambda$ are non-zero squares in $E$, $\lambda\ne1$, and with $\lambda=u^2$,
+\[
+S_3=2\,\varphi_E(1+u)\,\overline{\chi_E}(r_2-r_1)\,J(\chi,\chi)^3 .
+\]
+In particular $|S_3|=2q^{3/2}$.
+\end{lemma}
+\begin{proof}
+Write $\sigma(z)=z^q$. Then $\N(r_2-r_1)=(r_2-r_1)(r_3-r_2)(r_1-r_3)$. Applying the same to $r_3-r_1=\sigma^2(r_1)-r_1$ gives $\N(r_3-r_1)=(r_3-r_1)(r_1-r_2)(r_2-r_3)=-\N(r_2-r_1)$. Similarly $\N(r_2-r_3)=-\N(r_2-r_1)$. Hence $\N(\lambda)=\N(1-\lambda)=-1$, where $1-\lambda=(r_2-r_3)/(r_2-r_1)$. Since $\varphi_E=\varphi\circ\N$ and $\varphi(-1)=1$, both $\lambda$ and $1-\lambda$ are squares in $E$. They are non-zero, and $\lambda\neq1$, because the roots are distinct.
+
+Substituting $x=r_1+(r_2-r_1)y$ gives $f(x)=(r_2-r_1)^3\,y(y-1)(y-\lambda)$. Since $\chi_E$ is a character of order $4$ of $E^*$ ($\N$ is onto $F^*$), $\chi_E\big((r_2-r_1)^3\big)=\overline{\chi_E}(r_2-r_1)$. Lemma~\ref{lem:legendre} for $K=E$ gives $S_3=\overline{\chi_E}(r_2-r_1)\cdot2\varphi_E(1+u)\cdot J_E(\chi_E,\chi_E)$. By (G5) with $n=3$, $J_E(\chi_E,\chi_E)=J(\chi,\chi)^3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+By Proposition~\ref{prop:weil} and Lemma~\ref{lem:S3}, $|\alpha_1^3+\alpha_2^3|=|S_3|=2q^{3/2}=|\alpha_1^3|+|\alpha_2^3|$. Equality in the triangle inequality forces $\alpha_1^3=\alpha_2^3$, so $\alpha_2=\zeta\alpha_1$ with $\zeta^3=1$.
+
+Suppose $\zeta=1$. Then $\alpha_1=-S/2$ lies in $\mathbb Q(i)$ and is an algebraic integer, so $\alpha_1\in\mathbb Z[i]$ and $S\in2\mathbb Z[i]\subseteq(1+i)\mathbb Z[i]$. On the other hand $f$ has no root in $F$, so each of the $q$ terms of $S$ lies in $\{\pm1,\pm i\}$, and each of these is $\equiv1\pmod{(1+i)}$. Hence $S\equiv q\equiv1\pmod{(1+i)}$, a contradiction.
+
+So $\zeta$ is a primitive cube root of unity, and $1+\zeta=-\zeta^2$. Then $S=-\alpha_1(1+\zeta)=\alpha_1\zeta^2$, so $|S|=\sqrt q$ and $S^3=\alpha_1^3$. Also $S_3=-(\alpha_1^3+\alpha_2^3)=-2\alpha_1^3$. Therefore $S^3=-S_3/2$, and by Lemma~\ref{lem:S3}
+\[
+\Big(\frac{S}{J(\chi,\chi)}\Big)^3=-\varphi_E(1+u)\,\overline{\chi_E}(r_2-r_1)\in\{\pm1,\pm i\}.
+\]
+So $S/J(\chi,\chi)\in\mathbb Q(i)$ is a root of unity, hence a fourth root of unity, and it equals its own ninth power. Taking cubes of both sides gives $S/J(\chi,\chi)=-\varphi_E(1+u)\chi_E(r_2-r_1)$.
+\end{proof}
+
+\begin{remark}\label{rem:types}
+For a squarefree cubic $f$ with three roots in $F$, Lemma~\ref{lem:legendre} gives directly $|\sum_t\chi(f(t))|^2\in\{0,4q\}$. For $f$ with exactly one root in $F$ we observed numerically ($q=5,13,17,29$, all such $f$) that $|\sum_t\chi(f(t))|^2\in\{0,2q\}$. Together with Theorem~\ref{thm:C} this fits the following picture, which we have not worked out in detail. The $\chi$-part of the Jacobian of $y^4=f(x)$ should be isotrivial, and Frobenius should act on it, up to the scalar $J(\chi,\chi)$, through a finite group whose image in $\mathrm{PGL}_2(\mathbb C)$ is $S_4\cong V_4\rtimes S_3$, with $S_3$ permuting the roots of $f$. An element of $\mathrm{PGL}_2$ of order $1,2,3,4$ has $|\mathrm{tr}|^2/|\det|=4,0,1,2$ respectively. We do not need this interpretation: the irreducible case, the only one used below, is proved above.
+\end{remark}
+
+\section{Plane sections of the norm form}\label{sec:norm}
+
+Keep the notation $F$, $E$, $\Pi$, $\K_S$ of the introduction, and write
+\[
+J(\chi,\chi)=a+bi,\qquad a,b\in\mathbb Z .
+\]
+Indeed $J(\chi,\chi)\in\mathbb Z[i]$, since $\chi$ takes values in $\{\pm1,\pm i\}$. Also $a^2+b^2=q$. For a set $A$ of fourth roots of unity let $S_A=\{s\in F^*:\chi(s)\in A\}$. The unions of two cyclically adjacent cosets of the fourth powers are exactly the sets $S_A$ with $A=\{i^j,i^{j+1}\}$.
+
+\begin{theorem}\label{thm:general}
+Let $A=\{i^j,i^{j+1}\}$. Every line of $\Pi$ meets $\K_{S_A}$ in $(q+s)/2$ points for some $s\in\{a+b,\,-a-b,\,a-b,\,b-a\}$.
+\end{theorem}
+
+\begin{proof}
+For $x\in\{\pm1,\pm i\}$ the indicator of $A$ is $\mathbf 1_A(x)=\tfrac12+\tfrac12\,\mathrm{Re}\big((1-i)\,i^{-j}x\big)$; one checks the four values of $i^{-j}x$. Let $\ell=v_0+Fd$ be a line, with $\Tr(v_0)=1$ and $\Tr(d)=0\ne d$. Every point of $\Pi$ is non-zero, so
+\[
+|\K_{S_A}\cap\ell|=\sum_{t\in F}\mathbf 1_A\big(\chi(\N(v_0+td))\big)=\frac q2+\frac12\,\mathrm{Re}\big((1-i)\,i^{-j}\,T_\ell\big),
+\qquad T_\ell=\sum_{t\in F}\chi_E(v_0+td).
+\]
+Put $w=v_0/d$. Then $w\notin F$, since otherwise $\Tr(v_0)=w\Tr(d)=0$. Hence $w$ has degree $3$ over $F$, and
+\[
+T_\ell=\chi_E(d)\sum_{t\in F}\chi\big(\N(t+w)\big)=\chi_E(d)\sum_{t\in F}\chi\big(f_w(t)\big),\qquad f_w(t)=\prod_{k=0}^2\big(t+w^{q^k}\big),
+\]
+where $f_w\in F[t]$ is monic and irreducible of degree $3$. By Theorem~\ref{thm:C}, $T_\ell=\upsilon_\ell J(\chi,\chi)$ with $\upsilon_\ell\in\{\pm1,\pm i\}$. Finally, for a fourth root of unity $\upsilon$, $\mathrm{Re}\big((1-i)\upsilon(a+bi)\big)$ equals $a+b$, $a-b$, $-a-b$, $b-a$ for $\upsilon=1,i,-1,-i$ respectively.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}, first part]
+Let $q=p^{2e}$ with $p\equiv3\pmod4$, and $S=S_A$ with $A$ adjacent. Then $p$ is a prime of $\mathbb Z[i]$, and $J(\chi,\chi)\overline{J(\chi,\chi)}=p^{2e}$. By unique factorisation, $J(\chi,\chi)=\upsilon p^e$ with $\upsilon$ a unit, so $\{a,b\}=\{0,\pm p^e\}$ and $a\pm b\in\{\pm p^e\}$. By Theorem~\ref{thm:general} every line meets $\K=\K_{S_A}$ in $m=(q-p^e)/2$ or $n=(q+p^e)/2$ points.
+
+For the size, let $k=|\K|$ and let $\tau_x$ be the number of lines meeting $\K$ in $x$ points. Counting lines, incident point--line pairs and ordered pairs of distinct points of $\K$ gives $\sum\tau_x=q^2+q$, $\sum x\tau_x=k(q+1)$ and $\sum x(x-1)\tau_x=k(k-1)$. Since $\sum_x(x-m)(x-n)\tau_x=0$, $m+n=q$ and $mn=(q^2-q)/4$, this gives $k^2-q^2k+q^2(q^2-1)/4=0$, so $k=(q^2\pm q)/2$. Both intersection numbers occur. Otherwise $k=qx$ for the single value $x$, by summing over a parallel class, and then $x=(q\pm1)/2\notin\{m,n\}$ because $p^e>1$.
+\end{proof}
+
+\begin{corollary}[second part of Theorem~\ref{thm:B}]\label{cor:p1}
+Let $q=p^f\equiv1\pmod4$ with $p\equiv1\pmod4$. Then no set $\K_{S_A}$ with $A$ as in Theorem~\ref{thm:general} is of type $\big((q-\sqrt q)/2,(q+\sqrt q)/2\big)$. Its intersection numbers lie in $\{(q\pm(a+b))/2,\,(q\pm(a-b))/2\}$, with $ab\ne0$.
+\end{corollary}
+\begin{proof}
+The quartic character of $\GF_q$ is $\chi_p\circ\N_{\GF_q/\GF_p}$ for a quartic character $\chi_p$ of $\GF_p$. By (G5), $J(\chi,\chi)=(-1)^{f-1}\pi^f$, where $\pi=J_{\GF_p}(\chi_p,\chi_p)$ has norm $p$, so $\pi$ is a Gaussian prime above~$p$. Since $p$ splits, $\pi$ and $\bar\pi$ are not associate. Therefore $\pi^f$ is not a unit times a rational integer, and $ab\ne0$. Then $(a\pm b)^2=q\pm2ab\ne q$, so no line meets $\K_{S_A}$ in $(q\pm\sqrt q)/2$ points.
+\end{proof}
+
+For $q=25$, for example, $J(\chi,\chi)=3-4i$ (for a suitable $\chi$), and the possible intersection numbers are $9,12,13,16$. These four values were also found by direct computation.
+
+\begin{remark}
+\begin{enumerate}[leftmargin=2em]
+\item For $p=3$, Theorem~\ref{thm:B} gives a short new proof of the existence of the affine two-intersection sets of~\cite[\S5]{FMX15}. (Their sets are the sets $\K_S$ after the change of representatives $v\mapsto v/\Tr(v)$.) The argument uses no condition on $q$ modulo~$3$.
+\item The proof also says which lines are $n$-secants. By Theorem~\ref{thm:C}, $T_\ell=-J(\chi,\chi)\,\chi_E\big(v_0-d^{1-q}v_0^{q}\big)\,\varphi_E(1+u_\ell)$, where $u_\ell^2=(w-w^{q^2})/(w-w^q)$ and $w=v_0/d$.
+\item The non-adjacent choice $A=\{1,-1\}$ ($S$ = the non-zero squares) leads to the quadratic sums $\sum_t\varphi(f_w(t))$. These are traces of Frobenius of elliptic curves and take many values. This matches the many intersection numbers found by direct computation.
+\end{enumerate}
+\end{remark}
+
+\subsection*{Explicit coordinates, symmetry and direct computations}
+For $p>3$ and $q=p^{2e}$ we have $q\equiv1\pmod3$, so $E=F(\theta)$ with $\theta^3=c$ for a non-cube $c\in F$. Then $\Tr(a+b\theta+d\theta^2)=3a$ and
+\[
+\N(a+b\theta+d\theta^2)=a^3+cb^3+c^2d^3-3cabd .
+\]
+So $\Pi$ is the plane $a=1/3$ with affine coordinates $(b,d)\in F^2$, and
+\[
+\K_{S_A}=\big\{(b,d)\in F^2:\ \chi\big(\tfrac1{27}+cb^3+c^2d^3-cbd\big)\in A\big\}.
+\]
+The map $v\mapsto v^q$ preserves $\Pi$ and $\N$, so it induces a collineation of order $3$ of $\Pi$ that fixes every $\K_S$. For $q=49$, \textsf{nauty} shows that the full stabiliser of $\K_{S_A}$ in $\mathrm{A\Gamma L}(2,49)$ has order $3$.
+
+Before the proofs above were found, the sets were checked by direct counting over all $q^2+q$ lines. Table~\ref{tab:direct} shows the results; all agree with Theorem~\ref{thm:general} and Corollary~\ref{cor:p1}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrcll@{}}\toprule
+$q$ & $p\bmod4$ & $J(\chi,\chi)$ & intersection numbers, adjacent $A$ & sizes\\\midrule
+$49$ & $3$ & $\pm7$ & $21,28$ & $1176$, $1225$\\
+$121$ & $3$ & $\pm11$ & $55,66$ & $7260$, $7381$\\
+$361$ & $3$ & $\pm19$ & $171,190$ & $64\,980$, $65\,341$\\
+$529$ & $3$ & $\pm23$ & $253,276$ & $139\,656$, $140\,185$\\
+$25$ & $1$ & $3\pm4i$ & $9,12,13,16$ & --\\
+$289$ & $1$ & $15\pm8i$ & $133,141,148,156$ & $41\,560$, $41\,721$, $41\,800$, $41\,961$\\\bottomrule
+\end{tabular}
+\caption{Direct line counts for the sets $\K_{S_A}$ with $A$ adjacent (scripts \texttt{tower.py}, \texttt{cubic.py}). For $A=\{1,-1\}$ there are many intersection numbers, for example $36$ for $q=361$. For $q=25$ the values were obtained from Theorem~\ref{thm:C}, which was checked numerically for all irreducible cubics; a direct count also gives exactly four values.}\label{tab:direct}
+\end{table}
+
+
+\section{Rodgers' construction: proof of Theorem~\ref{thm:D}}\label{sec:rodgers}
+
+Rodgers~\cite{Ro13,Ro20} obtained affine two-intersection sets from Cameron--Liebler line classes. Take a class $\mathcal L$ in $\PG(3,q)=\PG(E\oplus F)$ that contains no line through $P=\langle(0,1)\rangle$ and no line of the plane $\pi=E\oplus0$. Split the points outside $\pi\cup\{P\}$ according to the number of lines of $\mathcal L$ through them, and intersect a point class with a plane $\pi'\ne\pi$ not through $P$. To apply this to the classes of Theorem~\ref{thm:A} we must fix the Klein correspondence. We use the natural one.
+
+For $a,b\in E$ put $a\times b=a^qb^{q^2}-a^{q^2}b^q$. In the coordinates $z_k=z^{q^k}$ of $E\otimes_F\overline F\cong\overline F^{\,3}$ this is the usual cross product: $(a\times b)_k=a_{k+1}b_{k+2}-a_{k+2}b_{k+1}$, indices mod $3$. Hence
+\[
+D(c,a,b):=\Tr\big(c\,(a\times b)\big)=\det\big(c_k,a_k,b_k\big)_{k}
+\]
+is a non-zero alternating trilinear form on the $3$-dimensional $F$-space $E$, with values in $F$. In particular, $a\times b=0$ if and only if $a$ and $b$ are linearly dependent over $F$.
+
+\begin{lemma}\label{lem:klein}
+The map $K$ sending the line spanned by $(a,\alpha)$ and $(b,\beta)$ to $\langle(\alpha b-\beta a,\ a\times b)\rangle$ is well defined and is a bijection from the lines of $\PG(E\oplus F)$ onto the points of $\mathcal Q^+(5,q)$. Two lines meet if and only if their images are orthogonal with respect to $B$.
+\end{lemma}
+\begin{proof}
+$K$ is the Plücker map $\ell\mapsto(a,\alpha)\wedge(b,\beta)$ followed by the linear isomorphism $\wedge^2(E\oplus F)=(E\otimes F)\oplus\wedge^2E\to E\oplus E$ induced by $a\wedge b\mapsto a\times b$. So it is well defined and injective. For lines spanned by $(a,\alpha),(b,\beta)$ and by $(c,\gamma),(d,\delta)$, with images $(X_1,Y_1)$ and $(X_2,Y_2)$,
+\[
+\Tr(X_1Y_2+X_2Y_1)=\alpha D(b,c,d)-\beta D(a,c,d)+\gamma D(a,b,d)-\delta D(a,b,c).
+\]
+Since $D$ is a non-zero multiple of the determinant in an $F$-basis of $E$, the Laplace expansion along the last column shows that this is a non-zero multiple of the $4\times4$ determinant of the four spanning vectors. That determinant vanishes exactly when the lines meet. Taking the two lines equal gives $Q(X_1,Y_1)=0$. The quadric has $(q^2+1)(q^2+q+1)$ points, as many as there are lines, so $K$ is onto.
+\end{proof}
+
+From now on $\mathcal L_A=K^{-1}(\M_A)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+A line in $\pi$ has $\alpha=\beta=0$, so $X=0$. A line through $P$ is spanned by $(0,1)$ and some $(d,0)$, so $Y=0\times d=0$. In both cases the image is not in $\M_A$.
+
+Let $v\in E^*$. The lines through $\langle(v,1)\rangle$ are spanned by $(v,1)$ and $(d,0)$, one for each $\langle d\rangle\in\PG(E)$. Their images are $\langle(d,v\times d)\rangle$. For $\langle d\rangle=\langle v\rangle$ this is the line through $P$. For the other $q^2+q$ lines, $X=d$ and $Y=v\times d$ are non-zero. With $\mathbf 1_A(u)=\frac12+\frac12\mathrm{Re}\big((1-i)i^{-j}u\big)$ as in Section~\ref{sec:CL}, the number of lines of $\mathcal L_A$ through $\langle(v,1)\rangle$ is
+\[
+c_A(v)=\frac{q^2+q}2+\frac12\,\mathrm{Re}\big((1-i)\,i^{-j}\,U(v)\big),\qquad
+U(v)=\sum_{\langle d\rangle\ne\langle v\rangle}\chi_E\Big(\frac{v\times d}{d}\Big)\,\eps\big(\langle d\,(v\times d)\rangle\big).
+\]
+
+\emph{Step 1: reduction to $v=1$.} Write $d=vw$. Then $v\times(vw)=v^{q+q^2}(\sigma^2w-\sigma w)=\frac{\N(v)}v(\sigma^2w-\sigma w)$, where $\sigma(z)=z^q$. Hence $\langle d(v\times d)\rangle=\langle w(\sigma^2w-\sigma w)\rangle$. Using~\eqref{eq:restrict},
+\[
+\chi_E\Big(\frac{v\times d}d\Big)=\chi_E(\N(v))\,\varphi_E(v)\,\chi_E\Big(\frac{\sigma^2w-\sigma w}w\Big)=\chi_E(v)\,\chi_E\Big(\frac{\sigma^2w-\sigma w}w\Big),
+\]
+since $\chi_E(\N(v))\varphi_E(v)=\bar\chi(\N(v))\varphi(\N(v))=\chi(\N(v))=\chi_E(v)$. So $U(v)=\chi_E(v)\,U(1)$.
+
+\emph{Step 2: a change of variables.} In $U(1)$ put $x=1/w$, so $\sigma^kw=1/\sigma^kx$ and $\N(w)=1/\N(x)$. Then $\sigma^2w-\sigma w=(\sigma x-\sigma^2x)/(\sigma x\,\sigma^2x)=x\,\sigma(x-\sigma x)/\N(x)$, and so
+\[
+w(\sigma^2w-\sigma w)=\N(w)\,\sigma(x-\sigma x)\qquad\text{and}\qquad\frac{\sigma^2w-\sigma w}w=\frac{x^2\,\sigma(x-\sigma x)}{\N(x)}.
+\]
+So $\chi_E\big((\sigma^2w-\sigma w)/w\big)=\varphi_E(x)\chi_E(x)\chi_E(x-\sigma x)=\chi_E\big((x-\sigma x)/x\big)$. Since $\eps\circ\sigma=\eps$,
+\[
+U(1)=\sum_{\langle x\rangle\ne\langle1\rangle}\chi_E\Big(\frac{x-\sigma x}x\Big)\,\eps\big(\langle x-\sigma x\rangle\big).
+\]
+The map $x\mapsto x-\sigma x$ is $F$-linear from $E$ onto $T_0$ with kernel $F$. Fix a point $\langle t\rangle\in\PG(T_0)$ and some $x_t$ with $x_t-\sigma x_t=t$. The points $\langle x\rangle$ with $\langle x-\sigma x\rangle=\langle t\rangle$ are then the $q$ points $\langle x_t+c\rangle$, $c\in F$. Therefore
+\[
+U(1)=\sum_{\langle t\rangle\in\PG(T_0)}\eps(\langle t\rangle)\,\chi_E(t)\,\overline{\sum_{c\in F}\chi\big(\N(c+x_t)\big)}.
+\]
+
+\emph{Step 3: Theorem~\ref{thm:C}.} The polynomial $f(c)=\N(c+x_t)$ is monic and irreducible of degree $3$, since $x_t\notin F$. Its roots are $r_k=-\sigma^{k-1}(x_t)$, so $r_2-r_1=x_t-\sigma x_t=t$ and
+\[
+\lambda=\frac{r_3-r_1}{r_2-r_1}=\frac{x_t-\sigma^2x_t}{t}=\frac{t+\sigma t}t=1+t^{q-1}.
+\]
+By Lemma~\ref{lem:etawell}, $u=\iota t^{(q^2-1)/2}$ is a square root of $\lambda$. So Theorem~\ref{thm:C} gives $\sum_c\chi(\N(c+x_t))=-J(\chi,\chi)\,\chi_E(t)\,\eps(\langle t\rangle)$. Substituting,
+\[
+U(1)=-\overline{J(\chi,\chi)}\sum_{\langle t\rangle}\eps(\langle t\rangle)^2=-(q+1)\,\overline{J(\chi,\chi)} .
+\]
+This proves the formula for $c_A(v)$.
+
+\emph{Step 4: the values.} Write $\overline{J(\chi,\chi)}=a-bi$. For a fourth root of unity $\omega$, $\mathrm{Re}\big((1-i)\omega(a-bi)\big)\in\{\pm(a-b),\pm(a+b)\}$, which gives the four possible values. They depend on $v$ only through $\chi_E(v)=\chi(\N(v))$. If $q=p^{2e}$ with $p\equiv3\pmod4$, then $J(\chi,\chi)=\upsilon p^e$ with $\upsilon^4=1$, as in the proof of Theorem~\ref{thm:B}. Then $c_A(v)=\frac{q+1}2(q\pm p^e)$, with the plus sign exactly when $\mathrm{Re}\big((1-i)\omega\big)=-1$ for $\omega=i^{-j}\chi_E(v)\bar\upsilon$, that is when $\omega\in\{-1,-i\}$. This is the condition $\chi(\N(v))\in i^j\upsilon\{-1,-i\}$, a pair of adjacent fourth roots of unity.
+\end{proof}
+
+\begin{remark}
+\begin{enumerate}[leftmargin=2em]
+\item The plane $\pi'=\{\langle(v,\beta)\rangle:\Tr(\alpha v)=\beta\}$ ($\alpha\in E^*$) is a plane not through $P$ and different from $\pi$. Its affine points are the $\langle(v,1)\rangle$ with $\Tr(\alpha v)=1$. By Theorem~\ref{thm:D}, the point class meets it in $\{v:\Tr(\alpha v)=1,\ \N(v)\in S\}=\alpha^{-1}\K_{\N(\alpha)S}$, and $\N(\alpha)S$ is again a union of two adjacent cosets. So for $p\equiv3\pmod4$, Rodgers' construction gives exactly the sets of Theorem~\ref{thm:B}, and Theorem~\ref{thm:B} shows that they are two-intersection sets.
+\item For $p\equiv1\pmod4$ there are four point classes. For $q=25$, with $J(\chi,\chi)=3-4i$, the values are $234,312,338,416$; for $q=5$ they are $6,12,18,24$. Both agree with the earlier computer data. Consistently, an exhaustive CP-SAT search shows that for $q=25$ no plane section $\K_S$, for any $S\subseteq\GF_{25}^*$, is of type $(10,15)$.
+\end{enumerate}
+\end{remark}
+
+\section{Numerical checks}\label{sec:checks}
+
+All proofs above are complete and do not rely on computation. Each step was nevertheless checked numerically, with scripts in the support archive:
+\begin{itemize}[leftmargin=2em]
+\item \texttt{salie\_check.py}: Lemma~\ref{lem:salie} for random $(a,b)$ over $\GF_{13},\GF_{27},\GF_{49},\GF_{125},\GF_{2197}$.
+\item \texttt{conic\_check.py}: Lemma~\ref{lem:conic}(c) for random triples of points, $q\in\{5,9,13,17,25,49\}$.
+\item \texttt{cl\_sign.py}: the cocycle identity of Lemma~\ref{lem:kappa}(b) for all triples, and the fact that $\eps$ reproduces all tight unions of generic $H$-orbits found by CP-SAT, for $q\in\{5,9,13,17,25,29,37,49\}$.
+\item \texttt{cl\_construct.py}: direct verification of~\eqref{eq:tight} for $\M_A$ by counting $|R^\perp\cap\M_A|$. For $q\in\{9,13,17,25,37\}$ we used one point $R$ in each $H$-orbit; this suffices, since $\M_A$ is $H$-invariant. For $q=49$ the same set had already been checked in this way by \texttt{verify\_cl.py}. For $q\in\{61,73\}$ we used six random points: two in $\M_A$, two not in $\M_A$, one with $X_0=0$ and one with $Y_0=0$. For $q\in\{81,97\}$ we used one random point in $\M_A$ and one not in $\M_A$; each such count takes about $15$ minutes.
+\item \texttt{eta\_check.py}, \texttt{rodgers\_check.py}: Proposition~\ref{prop:closed} ($\eps$ from Definition~\ref{def:eps} agrees with the solution of $\eps(P)\eps(R)=\kappa(P,R)$) and Lemma~\ref{lem:tangent} for the form $G$ used there, for $q\in\{5,9,13,17,25,29,37,49,81,121\}$. Lemma~\ref{lem:klein} for $200$ random pairs of lines for prime $q$. The formula of Theorem~\ref{thm:D}, compared with direct counts of lines through random points of every quartic class, for all four $A$ and the same $q$.
+\item \texttt{verify\_proof.py}, \texttt{explicit\_formula.py}: Lemma~\ref{lem:legendre} for all $\lambda$ in $13$ fields of order up to $729$. The exact formula of Theorem~\ref{thm:C} for all irreducible cubics, for $q\in\{5,9,13,17,25,29,37,49,81\}$. Theorem~\ref{thm:general} for the same $q$.
+\end{itemize}
+
+
+\section*{Computation, verification and AI-use statement}
+All theorems in this paper have complete proofs, which do not depend on computer calculations. The computations played two roles. First, they found the objects: CP-SAT searches over unions of $H$-orbits produced the line classes, and direct line counts produced the affine sets. Second, they checked every step of the proofs, as listed in Section~\ref{sec:checks}. Two statements rest on computation alone: the uniqueness statement for $q\le49$ in Remark~\ref{rem:classification}, and the stabiliser order $3$ for $q=49$ in Section~\ref{sec:norm}. All scripts and logs are in the accompanying support archive, which is described in the supplementary document. The searches, the verification code, the proofs and the first draft of this paper were produced with the AI system Claude (Anthropic) under the direction of the human author, who is responsible for the content. In line with publisher policies, the AI system is not listed as an author.
+
+\begin{thebibliography}{99}
+\bibitem{BEW} B.~C.~Berndt, R.~J.~Evans, K.~S.~Williams, \emph{Gauss and Jacobi Sums}, Wiley, 1998.
+\bibitem{BD99} A.~A.~Bruen, K.~Drudge, The construction of Cameron--Liebler line classes in $\PG(3,q)$, \emph{Finite Fields Appl.} 5 (1999) 35--45.
+\bibitem{CL82} P.~J.~Cameron, R.~A.~Liebler, Tactical decompositions and orbits of projective groups, \emph{Linear Algebra Appl.} 46 (1982) 91--102.
+\bibitem{DDMR16} J.~De Beule, J.~Demeyer, K.~Metsch, M.~Rodgers, A new family of tight sets in $\mathcal Q^+(5,q)$, \emph{Des. Codes Cryptogr.} (2016); arXiv:1409.5634.
+\bibitem{Dr99} K.~Drudge, On a conjecture of Cameron and Liebler, \emph{European J. Combin.} 20 (1999) 263--269.
+\bibitem{FMX15} T.~Feng, K.~Momihara, Q.~Xiang, Cameron--Liebler line classes with parameter $x=\frac{q^2-1}{2}$, \emph{J. Combin. Theory Ser. A} 133 (2015) 307--338.
+\bibitem{FMRXZ21} T.~Feng, K.~Momihara, M.~Rodgers, Q.~Xiang, H.~Zou, Cameron--Liebler line classes with parameter $x=\frac{(q+1)^2}{3}$, \emph{Adv. Math.} 385 (2021) 107780.
+\bibitem{Gr87} J.~Greene, Hypergeometric functions over finite fields, \emph{Trans. Amer. Math. Soc.} 301 (1987) 77--101.
+\bibitem{Ih24} F.~Ihringer, A survey of Cameron--Liebler sets and low degree Boolean functions in Grassmann graphs, arXiv:2411.16288 (2024).
+\bibitem{IR90} K.~Ireland, M.~Rosen, \emph{A Classical Introduction to Modern Number Theory}, 2nd ed., Springer, 1990.
+\bibitem{LN97} R.~Lidl, H.~Niederreiter, \emph{Finite Fields}, 2nd ed., Cambridge University Press, 1997.
+\bibitem{Pe91} T.~Penttila, Cameron--Liebler line classes in $\PG(3,q)$, \emph{Geom. Dedicata} 37 (1991) 245--252.
+\bibitem{Ro13} M.~Rodgers, Cameron--Liebler line classes, \emph{Des. Codes Cryptogr.} 68 (2013) 33--37.
+\bibitem{Ro20} M.~Rodgers, Cameron--Liebler line classes (extended version), arXiv:2006.16352 (2020).
+\bibitem{Ros02} M.~Rosen, \emph{Number Theory in Function Fields}, Graduate Texts in Mathematics 210, Springer, 2002.
+\bibitem{Sch04} W.~M.~Schmidt, \emph{Equations over Finite Fields: An Elementary Approach}, 2nd ed., Kendrick Press, 2004.
+\bibitem{TS81} M.~Tallini Scafati, I $k$-insiemi di tipo $(m,n)$ di uno spazio affine $A_{r,q}$, \emph{Rend. Mat.} (7) 1 (1981) 63--80.
+\bibitem{We48} A.~Weil, On some exponential sums, \emph{Proc. Nat. Acad. Sci. U.S.A.} 34 (1948) 204--207.
+\end{thebibliography}
+\end{document}
+
+
+=========== END MANUSCRIPT ===========
+
+And here is the supplementary document (per-claim status, computations, reproducibility). Use it to check whether a computational claim is properly labelled; do not treat it as proof.
+
+=========== SUPPLEMENT ===========
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,enumitem,longtable,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\GF}{\mathbb{F}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\AG}{\mathrm{AG}}
+\newcommand{\N}{\mathrm{N}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\K}{\mathcal K}
+\title{Supplementary material for\\ ``Cameron--Liebler line classes with parameter $\frac{q^2-1}{2}$ for every $q\equiv1\pmod4$,\\ and affine two-intersection sets in $\AG(2,p^{2e})$''}
+\author{Draft prepared for Josh (Cybeats Innovation)}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+
+\noindent This document goes with the Paper~B draft (\texttt{paperB\_draft.pdf}) and the archive \texttt{paperB\_support.zip}. All theorems of the paper have complete proofs. The computations described here found the objects and check every step of the proofs. Section~\ref{sec:status} lists each claim with its status. Sections~\ref{sec:conv}--\ref{sec:rod} give the data and the results of each check, and Section~\ref{sec:repro} explains how to rerun them. Theorem and lemma numbers refer to the Paper~B draft.
+
+\section{Status of the claims}\label{sec:status}
+Evidence codes: \textbf{P} = complete proof in the paper; \textbf{C} = computer result; \textbf{N} = numerical check of a proved statement.
+{\small
+\begin{longtable}{@{}P{4.2cm}P{1.2cm}P{10.4cm}@{}}\toprule
+Claim & Evidence & Checks\\\midrule\endhead
+Thm.~A: $\mathcal M_A$ is a $\frac{q^2-1}2$-tight set for every $q\equiv1\pmod4$ & P, N & direct tight-set counts at one point per $H$-orbit for $q=9,13,17,25,37$ and (via \texttt{verify\_cl.py}) $49$; random points for $q=61,73,81,97$ (\S\ref{sec:cl})\\
+Lemmas 2.1, 3.2, 3.3 (Salié, conic, cocycle) & P, N & \S\ref{sec:lemmas}\\
+Prop.~3.6 (closed form of $\varepsilon$), Lemma~3.5 (tangent lines) & P, N & $q\in\{5,9,13,17,25,29,37,49,81,121\}$ (\S\ref{sec:lemmas})\\
+Remark~3.8: for $q\le49$ the four $\mathcal M_A$ are the only tight unions of $2(q+1)$ generic $H$-orbits & C & exhaustive CP-SAT enumeration, $q\in\{5,9,13,17,25,29,37,49\}$; every solution matches $\varepsilon$ (\S\ref{sec:cl})\\
+Thm.~C and Lemma~4.2 (cubic sums, Legendre sums) & P, N & \S\ref{sec:cubic}\\
+Thm.~B, Thm.~5.1, Cor.~5.2 (norm plane sections) & P, N & direct line counts for $q=49,121,361,529,289$; formula for $q=25$ (\S\ref{sec:norm})\\
+Stabiliser of $\K_{S_A}$ in $\mathrm{A\Gamma L}(2,49)$ has order $3$ & C & \textsf{nauty} (\texttt{aut\_ks.py})\\
+Thm.~D (Rodgers' point classes), Lemma~6.1 (Klein map) & P, N & formula equals direct counts for $q\in\{5,9,13,17,25,29,37,49,81,121\}$ (\S\ref{sec:rod})\\
+Remark~4.6: $|\sum\chi(f)|^2\in\{0,2q\}$ for cubics with one root & C (observation, not used) & all such cubics, $q=5,13,17,29$\\\bottomrule
+\end{longtable}}
+
+\section{Conventions and field models}\label{sec:conv}
+\begin{itemize}[leftmargin=2em]
+\item $\GF_{p^D}=\GF_p[x]/(f)$, where $f$ is the first monic primitive polynomial of degree $D$ in lexicographic order of $(c_0,\dots,c_{D-1})$, with $c_0\ne0$ (function \texttt{\_primitive\_poly} in \texttt{agq.py}). An element $\sum c_ix^i$ is encoded as the integer $\sum c_ip^i$. The generator $\omega$ is the class of $x$, and discrete logarithms are tabulated.
+\item $E=\GF_{q^3}$ is built directly as $\GF_{p^{3e}}$, and $F=\GF_q$ is the subfield $\{0\}\cup\langle\omega^N\rangle$ with $N=q^2+q+1$. Trace and norm are computed from the Frobenius $z\mapsto z^q$.
+\item Characters: $\chi_E(z)=i^{\log_\omega z\bmod 4}$, $\varphi_E(z)=(-1)^{\log_\omega z}$, and $\chi(\omega^{Nk})=i^k$ on $F^*$, so that $\chi_E=\chi\circ\N$. The other quartic character gives the complex-conjugate results.
+\item The line classes are given by the adjacent pair $A=\{i^j,i^{j+1}\}$, coded by $j$; points are coded as $\langle(X,Y)\rangle$.
+\item \texttt{tower.py} uses an independent model: $F=\GF_p(\sqrt\nu)$ with $\nu$ a non-square mod $p$, and $E=F(\theta)$ with $\theta^3=c$, $c$ the first non-cube. It uses only polynomial arithmetic.
+\end{itemize}
+
+\section{Cameron--Liebler line classes}\label{sec:cl}
+
+\subsection{Discovery: orbit model and CP-SAT (\texttt{klein.py})}
+Let $H=\{(X,Y)\mapsto(\mu X,\mu^{-1}Y):\mu\in(E^*)^2\}$. A generic point $\langle(X,Y)\rangle$ of the Klein quadric gets the label $\log_\omega(XY/\lambda^2)\bmod 4N$, where $\lambda=1$ if $X$ is a square in $E$ and $\lambda=\omega^N$ otherwise. There are $4(q+1)$ labels, one for each generic $H$-orbit. For orbit representatives $\langle(1,z_j)\rangle$, the number of points of orbit $k$ in the polar hyperplane is computed by a character-free count over $\nu\in E^*$; row sums were checked to equal $q^3+2q^2-q-1$. CP-SAT then enumerates all $0/1$ vectors with $2(q+1)$ ones that satisfy the tight-set equations at every orbit representative and at the two non-generic points. The run times were under $4$\,s for $q\le29$, $12$\,s for $q=37$ and $61$\,s for $q=49$. In every case there are exactly four solutions.
+
+\subsection{The solutions}
+Representative label sets (solution~0) follow; labels are residues modulo $4N$. The files \texttt{cl\_q*.json} contain all four solutions, the orbit matrices and the representatives.
+\begin{longtable}{@{}rrP{12.2cm}@{}}\toprule
+$q$ & $4N$ & labels in $\mathcal M$\\\midrule\endhead
+$13$ & $732$ & \parbox[t]{12.2cm}{\raggedright\scriptsize 8, 14, 61, 63, 64, 87, 100, 104, 122, 170, 182, 244, 246, 270, 385, 399, 437, 557, 563, 568, 582, 613, 620, 649, 653, 671, 719, 731}\\
+$25$ & $2604$ & \parbox[t]{12.2cm}{\raggedright\scriptsize 181, 189, 254, 276, 294, 358, 441, 457, 482, 502, 557, 576, 609, 636, 648, 868, 905, 927, 945, 1009, 1133, 1138, 1142, 1153, 1227, 1270, 1287, 1299, 1380, 1470, 1519, 1554, 1634, 1692, 1736, 1789, 1790, 1793, 1921, 2031, 2121, 2134, 2142, 2205, 2285, 2343, 2387, 2394, 2410, 2441, 2510, 2562}\\
+$37$ & $5628$ & \parbox[t]{12.2cm}{\raggedright\scriptsize 173, 331, 451, 461, 601, 760, 773, 991, 1025, 1081, 1132, 1162, 1210, 1344, 1445, 1580, 1738, 1779, 1853, 1858, 1868, 1935, 2008, 2180, 2191, 2275, 2345, 2398, 2432, 2488, 2777, 2813, 2819, 2852, 2899, 2999, 3186, 3260, 3283, 3297, 3342, 3481, 3598, 3682, 3752, 3801, 3855, 3915, 3967, 4031, 4059, 4155, 4157, 4184, 4201, 4220, 4226, 4306, 4406, 4690, 4704, 4888, 4981, 5208, 5262, 5322, 5353, 5374, 5383, 5431, 5438, 5466, 5562, 5564, 5565, 5608}\\
+$49$ & $9804$ & \parbox[t]{12.2cm}{\raggedright\scriptsize 167, 173, 274, 348, 427, 516, 600, 725, 849, 908, 1006, 1041, 1154, 1315, 1716, 1720, 1852, 1863, 1918, 1989, 2208, 2236, 2367, 2385, 2436, 2439, 2512, 2725, 2799, 2966, 2967, 3051, 3160, 3268, 3359, 3457, 3605, 3612, 3620, 3622, 3662, 4167, 4171, 4200, 4303, 4369, 4659, 4687, 4887, 4963, 5276, 5417, 5440, 5611, 5652, 5676, 5688, 5719, 5732, 5746, 5848, 6026, 6063, 6071, 6073, 6113, 6356, 6536, 6570, 6651, 6774, 7042, 7248, 7520, 7526, 7727, 7780, 7891, 8078, 8103, 8127, 8139, 8183, 8197, 8202, 8299, 8394, 8477, 8668, 8807, 8987, 9021, 9216, 9225, 9342, 9493, 9699, 9720, 9738, 9792}\\
+\bottomrule
+\end{longtable}}
+
+\subsection{Independent verification of the solutions (\texttt{verify\_cl.py})}
+This script builds all $(q^2+1)(q^2+q+1)$ points of the quadric and forms $\mathcal M$ from the labels. It checks that $|\mathcal M|=\frac{q^2-1}2(q^2+q+1)$ and that $\mathcal M$ is invariant under $20$ random elements of $H$ and of $F^*$. It then checks $|R^\perp\cap\mathcal M|=x(q+1)+q^2[R\in\mathcal M]$:
+\begin{itemize}[leftmargin=2em]
+\item for $q=13$, at all $31\,110$ points;
+\item for $q=25$, $37$ and $49$, at one point per orbit plus random points ($206$, $204$ and $262$ points).
+\end{itemize}
+There were no failures for any of the four solutions for any $q$.
+
+\subsection{The solutions are the sets $\mathcal M_A$ (\texttt{cl\_sign.py})}
+For each solution the chosen orbits above every point of $\PG(T_0)$ form an adjacent pair, and these pairs differ by a global sign function $\varepsilon$. The script checks that $\varepsilon(P)\varepsilon(R)=\kappa(P,R)$ for all pairs, and that $\kappa$ satisfies the cocycle identity of Lemma~3.3(b) for all triples.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+$q$ & $5$ & $9$ & $13$ & $17$ & $25$ & $29$ & $37$ & $49$\\\midrule
+cocycle violations & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$\\
+solutions matching $\varepsilon\otimes\varepsilon=\kappa$ & $4/4$ & $4/4$ & $4/4$ & $4/4$ & $4/4$ & $4/4$ & $4/4$ & $4/4$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Direct check of Theorem~A from the formula (\texttt{cl\_construct.py}, \texttt{cl\_construct\_one.py})}
+Here $\mathcal M_A$ is built from the definition of $\varepsilon$ alone, without any search. The script counts $|R^\perp\cap\mathcal M_A|$ by summing over $X\in E^*$ and $Z\in T_0\setminus0$.
+\begin{center}\small
+\begin{tabular}{@{}rrP{6.6cm}rl@{}}\toprule
+$q$ & $q\bmod12$ & points $R$ checked & time & result\\\midrule
+$9$ & $9$ & one per $H$-orbit ($42$) & $<1$\,s & all correct\\
+$13$ & $1$ & one per $H$-orbit ($58$) & $2$\,s & all correct\\
+$17$ & $5$ & one per $H$-orbit ($74$) & $7$\,s & all correct\\
+$25$ & $1$ & one per $H$-orbit ($106$) & $77$\,s & all correct\\
+$37$ & $1$ & one per $H$-orbit ($154$) & $707$\,s & all correct\\
+$61$ & $1$ & $2$ in $\mathcal M_A$, $2$ not, $2$ non-generic & $390$\,s & all correct\\
+$73$ & $1$ & $2$ in $\mathcal M_A$, $2$ not, $2$ non-generic & $1058$\,s & all correct\\
+$81$ & $9$ & $1$ in $\mathcal M_A$, $1$ not & ${\approx}30$\,min & all correct\\
+$97$ & $1$ & $1$ in $\mathcal M_A$, $1$ not & ${\approx}30$\,min & all correct\\\bottomrule
+\end{tabular}
+\end{center}
+For example, for $q=97$ the counts are $470\,401=x(q+1)+q^2$ for a point of $\mathcal M_A$ and $460\,992=x(q+1)$ for a point outside it.
+
+\subsection{The lemmas}\label{sec:lemmas}
+\begin{itemize}[leftmargin=2em]
+\item \texttt{salie\_check.py} (Lemma~2.1): $40$ random $(a,b)$ over each of $\GF_{13},\GF_{27},\GF_{125},\GF_{49},\GF_{2197}$; the largest deviation is $4.5\times10^{-14}$, which is rounding error.
+\item \texttt{conic\_check.py} (Lemma~3.2(c)): $300$ random triples of points on random conics $\mathcal C_{Z_0}$ for $q\in\{5,9,13,17,25,49\}$, with no violations.
+\item \texttt{eta\_check.py}, \texttt{rodgers\_check.py} (Proposition~3.6, Lemma~3.5): the closed form $\varepsilon=\varphi_E(1+\iota t^{(q^2-1)/2})$ agrees with a solution of $\varepsilon\otimes\varepsilon=\kappa$, up to a global sign, for $q\in\{5,9,13,17,25,29,37,49,81,121\}$. For the quartic form $G$ in the proof of Proposition~3.6, $\varphi(G)$ is constant on the conic.
+\item \texttt{cl\_sign\_form.py}: for $q=13,17$, $\varepsilon$ is not $\pm\varphi(G)$ for any binary form $G$ of degree $2$ or $4$ on $T_0$. This is why simple guesses failed.
+\end{itemize}
+
+\section{Character sums of irreducible cubics}\label{sec:cubic}
+\texttt{verify\_proof.py} checks:
+\begin{itemize}[leftmargin=2em]
+\item Lemma~4.2 (quartic Legendre sums), for every $\lambda\in K^*$, in $13$ fields $K$ of order $5,9,13,17,25,29,37,49,81,121,125,169,729$. The deviation was exactly $0$ in all of them. The Jacobi sums found were $J(\chi,\chi)=-1-2i$, $3$, $3-2i$, $-1+4i$, $3-4i$, $-5-2i$, $-1+6i$, $7$, $-9$, $11$, $11-2i$, $-5+12i$, $27$ (same order). They are real exactly when $|K|$ is an even power of a prime $\equiv3\pmod4$.
+\item $|\sum_t\chi(f(t))|^2=q$ for every monic irreducible cubic $f$, through $f=\N(t+w)$ for every $w\in E\setminus F$, for $q\in\{5,9,13,17,25,29,37,49,81\}$.
+\item For $q=9,49,81$: $\sum_t\chi(f(t))\in\sqrt q\{\pm1,\pm i\}$, with the four units equally often ($180$, $29\,400$, $132\,840$ times each).
+\item Remark~4.6, for $q=5,13,17,29$: for cubics with $0$, $1$ and $3$ roots, $|\sum\chi(f)|^2$ lies in $\{q\}$, $\{0,2q\}$ and $\{0,4q\}$ respectively.
+\end{itemize}
+\texttt{explicit\_formula.py} checks the exact formula of Theorem~C for all $w\in E\setminus F$, for $q\in\{5,9,13,17,25,29,37,49,81\}$, with no failures. \texttt{check\_cube.py} checks the intermediate identity $S^3=-S_3/2$ on random cubics.
+
+\section{Plane sections of the norm form}\label{sec:norm}
+\texttt{tower.py} counts $|\K_{S_A}\cap\ell|$ for all $q^2+q$ lines in the tower model. \texttt{cubic.py} does the same independently with discrete logarithms in $\GF_{p^6}$ and enumerates all $S\subseteq F^*$ by CP-SAT. The results are in Table~1 of the paper:
+\begin{itemize}[leftmargin=2em]
+\item For $q=361$ and $529$ the adjacent choices of $A$ give exactly two intersection numbers, while $A=\{1,-1\}$ gives $36$ and $46$.
+\item For $q=289$ ($p=17$) the adjacent choices give the four values $133,141,148,156$. These are $(q\pm(a\pm b))/2$ for $J(\chi,\chi)=15+8i$, as Corollary~5.2 predicts.
+\item With CP-SAT over all $S$: for $q=9$ and $q=49$ the only sets $S$ of the right type are the four adjacent unions; for $q=25$ there is none, which the solver proved infeasible.
+\end{itemize}
+\textsf{nauty} (\texttt{aut\_ks.py}) gives a stabiliser of order $3$ in $\mathrm{A\Gamma L}(2,49)$ for $\K_{S_A}$, $q=49$.
+
+\section{Rodgers' point classes}\label{sec:rod}
+\texttt{rodgers\_check.py} checks Lemma~6.1 (two lines meet if and only if their images are orthogonal) on $200$ random pairs for prime $q$. It then counts, for all four $A$ and three random points $v$ in each quartic class, the lines of $\mathcal L_A$ through $\langle(v,1)\rangle$ directly, and compares with the formula of Theorem~D. The deviation was $0$ in every case. The values for $A=\{1,i\}$, by the class $\log_\omega v\bmod4$:
+\begin{center}\small
+\begin{tabular}{@{}rcl@{}}\toprule
+$q$ & $J(\chi,\chi)$ & lines of $\mathcal L_A$ through $\langle(v,1)\rangle$, classes $0,1,2,3$\\\midrule
+$5$ & $-1+2i$ & $24,12,6,18$\\
+$9$ & $3$ & $30,30,60,60$\\
+$13$ & $3+2i$ & $84,56,98,126$\\
+$17$ & $-1+4i$ & $198,126,108,180$\\
+$25$ & $3-4i$ & $234,338,416,312$\\
+$29$ & $-5+2i$ & $540,480,330,390$\\
+$37$ & $-1-6i$ & $608,836,798,570$\\
+$49$ & $7$ & $1050,1050,1400,1400$\\
+$81$ & $-9$ & $3690,3690,2952,2952$\\
+$121$ & $11$ & $6710,6710,8052,8052$\\\bottomrule
+\end{tabular}
+\end{center}
+For $q=9,49,81,121$ there are exactly two values, $\frac{q+1}2(q\pm\sqrt q)$, on two pairs of adjacent classes, as Theorem~D states.
+
+\section{Reproducibility}\label{sec:repro}
+The archive \texttt{paperB\_support.zip} contains \texttt{paper/} (the draft and this supplement, with \LaTeX{} sources) and \texttt{code/}. The folder \texttt{code/cameron\_liebler/} holds all scripts, data and logs; its parent \texttt{code/} holds the shared field routines \texttt{agq.py} and the files needed by \texttt{aut\_ks.py}. Requirements: Python~3 with \texttt{numpy}, \texttt{ortools} (only for \texttt{klein.py} and \texttt{cubic.py}) and \texttt{pynauty} (only for \texttt{aut\_ks.py}). The runs reported here used Python~3.13, numpy~2.5 and OR-Tools~9.15. Each script changes to its own folder, so it can be run from anywhere.
+{\small
+\begin{longtable}{@{}P{6.4cm}P{9.4cm}@{}}\toprule
+Command (in \texttt{code/cameron\_liebler/}) & Purpose, run time\\\midrule\endhead
+\texttt{python3 klein.py 13,1 5,2 37,1 7,2} & CP-SAT classification of tight unions of generic $H$-orbits; writes \texttt{cl\_q*.json}; seconds to a minute\\
+\texttt{python3 verify\_cl.py 13 1 0} & independent tight-set check of the stored solutions for $q=13$ (arguments $p$, $e$, number of extra random points)\\
+\texttt{python3 cl\_sign.py 13,1 5,2 7,2} & cocycle identity; solutions $=\mathcal M_A$ (log \texttt{cl\_sign.out})\\
+\texttt{python3 cl\_construct.py n=0 13,1 5,2} & Theorem~A from the formula, one point per $H$-orbit (log \texttt{cl\_construct\_orbits.out})\\
+\texttt{python3 cl\_construct.py n=4 61,1} & Theorem~A at random points (log \texttt{cl\_construct\_random\_all.out}); minutes\\
+\texttt{python3 salie\_check.py 13,1 3,3} / \texttt{conic\_check.py 13,1} & Lemmas 2.1 and 3.2\\
+\texttt{python3 eta\_check.py 13,1 7,2} & Proposition~3.6\\
+\texttt{python3 verify\_proof.py} & Lemma~4.2, Theorem~C, the case $p\equiv3\pmod4$ (log \texttt{verify\_proof.out}); about $1$ minute\\
+\texttt{python3 explicit\_formula.py 13,1 7,2 3,4} & exact formula of Theorem~C\\
+\texttt{python3 tower.py 7 11 19 23} & direct line counts for $\K_{S_A}$ (log \texttt{tower\_big.out})\\
+\texttt{python3 cubic.py 7 2} & second program for $\K_{1,S}$ with $q=7^2$, CP-SAT over all $S$\\
+\texttt{python3 aut\_ks.py 7} & \textsf{nauty} stabiliser for $q=49$\\
+\texttt{python3 rodgers\_check.py 13,1 7,2 3,4} & Lemma~6.1 and Theorem~D (log \texttt{rodgers\_check\_all.out})\\
+\texttt{python3 audit\_checks.py 5,1 3,2 13,1 5,2} & audit certificates: $\widehat S$ and $\Phi$ by direct summation, the Gram determinant, Lemma~6.1 for prime powers, the Step-2 identities of Theorem~D, and $|\alpha_i|=\sqrt q$ (logs \texttt{audit\_checks*.out})\\\bottomrule
+\end{longtable}}
+
+\section{Limitations}
+\begin{itemize}[leftmargin=2em]
+\item The uniqueness statement of Remark~3.8 (no other tight unions of generic $H$-orbits) is a computer result for $q\le49$ only.
+\item For $q\equiv5,9\pmod{12}$ we have not compared $\mathcal M_A$ with the explicit description of~\cite{FMX} beyond $q\le29$, where both are among the four solutions found.
+\item Novelty is based on searches of the literature up to December 2026 (the survey of Ihringer, arXiv:2411.16288, and the papers cited in the draft); a specialist should confirm it.
+\item The proofs were written with AI assistance. A referee-style audit by the same system (\texttt{paperB\_proof\_audit.pdf}) found no error affecting the theorems and led to six small corrections. It is not a substitute for an independent human check before submission.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{FMX} T.~Feng, K.~Momihara, Q.~Xiang, Cameron--Liebler line classes with parameter $x=\frac{q^2-1}{2}$, \emph{J. Combin. Theory Ser. A} 133 (2015) 307--338.
+\end{thebibliography}
+\end{document}
+
+
+=========== END SUPPLEMENT ===========

@@ -1,0 +1,31 @@
+You are being asked to compute two character sums from scratch. Work the mathematics out yourself; no previous write-up is available to you. If a claim below is false or cannot be established, say so explicitly and show where it fails — an honest gap is worth more than a plausible-sounding proof.
+
+CONVENTIONS. Let q be an odd prime power with q = 1 (mod 4). Let chi: F_q -> {0, 1, i, -1, -i} be the quartic character, i.e. chi(a) = a^((q-1)/4) for a != 0 (a fourth root of unity in F_q, since 4 | q-1) and chi(0) = 0. Let phi = chi^2 be the quadratic character. Let
+
+    J(chi,chi) = sum_{x in F_q} chi(x) chi(1-x)
+
+be the Jacobi sum, and G(chi) the corresponding Gauss sum. Let E = GF(q^3) with norm N: E -> F_q, and put chi_E = chi o N, phi_E = phi o N.
+
+PART 1 (the quartic Legendre sum). For lambda in F_q define
+
+    H(lambda) = sum_{x in F_q} chi( x (x-1) (x-lambda) ).
+
+Show that
+
+    H(lambda) = J(chi,chi) * sum_{u in F_q, u^2 = lambda} phi(1-u),
+
+with the sum over the square roots u of lambda (so the right side is 0, J(chi,chi)*2, or J(chi,chi)*(phi(1-u)+phi(1+u)) as the case may be). Determine H(0), H(1) and, for lambda != 0, 1, the cases in which H(lambda) = 0. Prove the formula, e.g. by comparing Mellin transforms / expressing H(lambda) in terms of Gauss sums, and check it in a small case by hand (say q = 5 or q = 13).
+
+PART 2 (a cubic character sum over F_{q^3}). Let f in F_q[x] be a monic irreducible cubic with roots r_1, r_2, r_3 in E. For n >= 1 put
+
+    S_n = sum_{x in F_{q^n}} chi( N_{F_{q^n}/F_q}( f(x) ) ).
+
+Show that S_n is determined by the L-function of the (geometrically irreducible) curve y^4 = f(x), that this L-function has degree at most 2, and hence that S_n = -(alpha_1^n + alpha_2^n) for two algebraic numbers alpha_1, alpha_2 with |alpha_j| = q^{1/2} ... or state precisely what the correct shape is.
+
+Then verify or refute each of the following three claims, with a proof or a counterexample:
+
+ (C1) S_3 = 2 phi_E(1+u) chi_E(r_2 - r_1) J(chi,chi)^3 for a suitable u in F_q attached to f (state what u must be);
+ (C2) writing S = S_1, one has S^3 = -S_3 / 2;
+ (C3) S / J(chi,chi) is a fourth root of unity.
+
+Say explicitly which of C1, C2, C3 you can establish, and which steps of your argument are heuristic.
